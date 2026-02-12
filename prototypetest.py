@@ -2,12 +2,9 @@ import pygame
 from managers.ui_manager import UIManager
 from managers.game_manager import  GameManager
 
-
 #------------------------------------------- UI ---------------------------------------------------------------#
 
 pygame.init()
-
-
 
 fullscreen = False
 
@@ -17,13 +14,8 @@ pygame.display.set_caption('Dice Game Prototype')
 
 running = True
 
-
-
 gm = GameManager(window)
 ui = UIManager(window)
-
-
-
 
 while running:
     for event in pygame.event.get():
@@ -53,7 +45,6 @@ while running:
                 gm.overworld.sign_timer = 60
         if gm.state == "overworld" and gm.punkin_defeated:
             gm.state = "credits"
-
 
     gm.update()
     clock.tick(60)

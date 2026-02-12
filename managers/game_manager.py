@@ -17,6 +17,8 @@ class GameManager:
         ## state and ui ##
         self.state = "menu"
         self.window = window
+        self.win_h = window.get_height()
+        self.win_w = window.get_width()
         self.dialogue_active = False
         self.dialogue_result = None
         self.dialogue_triggered = False
@@ -76,6 +78,7 @@ class GameManager:
              "playing": "music/fight combat v1.mp3",
              "overworld": "music/tranquil.mp3",
              "credits": "music/credits.mp3",
+             "room": "music/room.wav",
 
          }
 
@@ -333,10 +336,34 @@ class GameManager:
                 return
 
  #################### OVERWORLD DIALOGUE and other stuff ######################
-        if self.state == "overworld":
+        if self.state == "overworld" or self.state == "room":
 
             self.music()
             self.keys = pygame.key.get_pressed()
+            for name, rect in self.overworld.immovable_objects.items():
+
+                if self.overworld.player_footbox.colliderect(rect) and name == "house_ul":
+                    self.overworld.current_map = "room"
+                    self.state = "room"
+                    self.room_exit = pygame.Rect(0, self.win_h - 50, self.win_w, 50)
+                    self.music()
+                    self.overworld.immovable_objects = {}
+                    print('loading map')
+                    self.overworld.player_x = 150
+                    self.overworld.player_y = 150
+
+                    self.overworld.draw()
+            if self.state == "room":
+
+                if self.overworld.player_footbox.colliderect(self.room_exit):
+                    print("leaving room")
+                    self.overworld.current_map = "Patch"
+                    self.state = "overworld"
+
+
+                    return
+
+
 
             if self.overworld.check_collide_obj() and self.keys[pygame.K_SPACE]:
                 self.overworld.msg_timer = 60  # show for 60 frames
