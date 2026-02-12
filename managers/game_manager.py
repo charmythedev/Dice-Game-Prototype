@@ -336,32 +336,36 @@ class GameManager:
                 return
 
  #################### OVERWORLD DIALOGUE and other stuff ######################
-        if self.state == "overworld" or self.state == "room":
+        if self.state in ("overworld", "room"):
 
             self.music()
             self.keys = pygame.key.get_pressed()
-            for name, rect in self.overworld.immovable_objects.items():
 
-                if self.overworld.player_footbox.colliderect(rect) and name == "house_ul":
-                    self.overworld.current_map = "room"
-                    self.state = "room"
-                    self.room_exit = pygame.Rect(0, self.win_h - 50, self.win_w, 50)
-                    self.music()
-                    self.overworld.immovable_objects = {}
-                    print('loading map')
-                    self.overworld.player_x = 150
-                    self.overworld.player_y = 150
+            # PATCH → ROOM
+            if self.overworld.current_map == "Patch" and self.overworld.check_exit():
+                print("loading room")
+                self.overworld.current_map = "room"
+                self.state = "room"
 
-                    self.overworld.draw()
-            if self.state == "room":
+                # ⭐ THIS WAS MISSING ⭐
+                self.overworld.player_tile_x = self.overworld.room_spawn_x
+                self.overworld.player_tile_y = self.overworld.room_spawn_y
+                self.overworld.update_player_hitbox()
 
-                if self.overworld.player_footbox.colliderect(self.room_exit):
-                    print("leaving room")
-                    self.overworld.current_map = "Patch"
-                    self.state = "overworld"
+                return
 
+            # ROOM → PATCH
+            if self.overworld.current_map == "room" and self.overworld.check_exit():
+                print("leaving room")
+                self.overworld.current_map = "Patch"
+                self.state = "overworld"
+                #
 
-                    return
+                self.overworld.player_tile_x = self.overworld.patch_spawn_x
+                self.overworld.player_tile_y = self.overworld.patch_spawn_y
+                self.overworld.update_player_hitbox()
+
+                return
 
 
 

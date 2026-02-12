@@ -9,8 +9,11 @@ class OverworldManager:
         self.grid_w = 16
         self.grid_h = 16
         self.win_w, self.win_h = window.get_size()
-        self.tile_w = self.win_w / self.grid_w
-        self.tile_h = self.win_h / self.grid_h
+        self.room_spawn_x = 7.0
+        self.room_spawn_y = 9
+
+        self.patch_spawn_x = 7
+        self.patch_spawn_y = 12
 
         self.punkin_sprite = pygame.image.load("img/characters/punkin 1.png").convert_alpha()
         self.player_sprite = pygame.image.load("img/characters/char placeholder 2.png").convert_alpha()
@@ -20,12 +23,9 @@ class OverworldManager:
         self.collision_map_scaled = self.load_map("town_collision_map1.png")
         self.player_tile_x = 4.0
         self.player_tile_y = 6.0
-        # refactor?
-        self.player_pos = [0.25, 0.36]
+
+        # self.player_pos = [0.25, 0.36]  # old
         self.punkin_pos = [0.1875, 0.666]
-        # ai refactor
-        self.player_x = self.player_tile_x * self.tile_w
-        self.player_y = self.player_tile_y * self.tile_h
 
         self.punkin_hitbox = pygame.Rect(
             self.punkin_pos[0],
@@ -34,12 +34,15 @@ class OverworldManager:
             82
         )
         self.win_w, self.win_h = self.window.get_size()
-        self.player_w, self.player_h = float(self.tile_w * 1.0), float(self.tile_h * 2.0)
+
 
         ####### todo fix player position x so that the footbox aligns with other hitboxes
-        self.player_hitbox = pygame.Rect(self.player_x, self.player_y, self.player_w, self.player_h)
-        self.player_footbox = pygame.Rect(self.player_x, self.player_y, self.player_w, self.player_h * .2)
-        self.foot_y = 0
+        self.player_tile_x = 4.0
+        self.player_tile_y = 6.0
+
+        self.player_hitbox = pygame.Rect(0, 0, 0, 0)
+        self.player_footbox = pygame.Rect(0,0,0,0)
+
 
         # dialogue timer and response
 
@@ -62,7 +65,7 @@ class OverworldManager:
             self.animations[direction] = frames
 
         ########### DEBUG MODE ################
-        self.debug_mode = True
+        self.debug_mode = False
 
 
         self.immovable_defs = {
@@ -169,19 +172,50 @@ class OverworldManager:
         return None
 
     def update_player_hitbox(self):
-        self.player_x = int(self.player_pos[0] * self.win_w)
-        self.player_y = int(self.player_pos[1] * self.win_h)
-        self.player_h_scale = self.player_h * 1.5
+        win_w, win_h = self.window.get_size()
 
-        # Full-body hitbox
-        self.player_hitbox.update(self.player_x, self.player_y, self.player_w * 1.5, self.player_h * 1.5)
+        tile_w = win_w / self.grid_w
+        tile_h = win_h / self.grid_h
 
-        # Footbox (bottom 20% of sprite)
-        foot_h = int(self.player_h * .2)
-        self.foot_y = (self.player_y + self.player_h + foot_h + 5)
-        foot_x = self.player_x + int(self.player_w * .1 + 3)  # optional horizontal padding
-        foot_w = int(self.player_w + 4)
-        self.player_footbox.update(foot_x, self.foot_y, foot_w, foot_h)
+        # Convert tile coords → pixel coords
+        player_x = self.player_tile_x * tile_w
+        player_y = self.player_tile_y * tile_h
+
+        # --- Overworld scale ---
+        if self.current_map == "Patch":
+            self.no_teleport = False
+            player_w = tile_w * 1
+            player_h = tile_h * 2
+
+        # --- Room scale ---
+        else:  # self.current_map == "room"
+            player_w = tile_w * 2.5  # match your room sprite scale
+            player_h = tile_h * 5
+
+        # Main hitbox
+        self.player_hitbox.update(
+            int(player_x),
+            int(player_y),
+            int(player_w),
+            int(player_h)
+        )
+
+        # Footbox (bottom 10%)
+        foot_h = int(player_h * 0.1)
+        foot_y = player_y + player_h - foot_h
+
+        self.player_footbox.update(
+            int(player_x),
+            int(foot_y),
+            int(player_w),
+            int(foot_h)
+        )
+        self.player_footbox.update(
+            int(player_x),
+            int(foot_y),
+            int(player_w),
+            int(foot_h)
+        )
 
     #### todo fix hitboxes wowza they're messed up
     def make_scaled_rect(self, x_r, y_r, w_r, h_r):
@@ -238,35 +272,38 @@ class OverworldManager:
         raw = pygame.image.load(f"./img/maps/{map_name}").convert_alpha()
         return pygame.transform.scale(raw, (win_w, win_h))
 
-
-
     def draw(self):
+        # Always refresh window size
+        self.win_w, self.win_h = self.window.get_size()
+        tile_w = self.win_w / self.grid_w
+        tile_h = self.win_h / self.grid_h
+
         if self.current_map == "Patch":
-            win_w, win_h = self.window.get_size()
+            # Load collision map for Patch
             self.collision_map_scaled = self.load_map("town_collision_map1.png")
 
-            # self.rebuild_immovable_objects()
-
-            # Scale background once
-            bg_scaled = pygame.transform.scale(self.background, (win_w, win_h))
+            # Background
+            bg_scaled = pygame.transform.scale(self.background, (self.win_w, self.win_h))
             self.window.blit(bg_scaled, (0, 0))
 
-            # Collect all drawables into a list
+            # Update hitboxes before drawing
+            self.update_player_hitbox()
+
             drawables = []
 
-            # Punkin
-            punkin_w, punkin_h = int(win_w * 0.08), int(win_h * 0.14)
-            punkin_x = int(self.punkin_pos[0] * win_w)
-            punkin_y = int(self.punkin_pos[1] * win_h)
+            # --- Punkin ---
+            punkin_w, punkin_h = int(self.win_w * 0.08), int(self.win_h * 0.14)
+            punkin_x = int(self.punkin_pos[0] * self.win_w)
+            punkin_y = int(self.punkin_pos[1] * self.win_h)
             punkin_scaled = pygame.transform.scale(self.punkin_sprite, (punkin_w, punkin_h))
             punkin_feet_y = punkin_y + punkin_h
             drawables.append((punkin_feet_y, punkin_scaled, punkin_x, punkin_y))
-            # Player
-            win_w = self.window.get_width()
-            win_h = self.window.get_height()
-            player_w, player_h = (self.player_w * 1.5), (self.player_h * 1.5)
-            player_x = int(self.player_pos[0] * win_w)
-            player_y = int(self.player_pos[1] * win_h)
+
+            # --- Player ---
+            player_w = self.player_hitbox.width
+            player_h = self.player_hitbox.height
+            player_x = self.player_hitbox.x
+            player_y = self.player_hitbox.y
 
             if self.is_moving and hasattr(self, "walking_frames"):
                 frame = self.walking_frames[self.walking_frame_index]
@@ -274,36 +311,30 @@ class OverworldManager:
                 frame = self.player_sprite
 
             player_scaled = pygame.transform.scale(frame, (player_w, player_h))
-            drawables.append((self.foot_y, player_scaled, player_x, player_y))
+            player_feet_y = self.player_footbox.bottom
+            drawables.append((player_feet_y, player_scaled, player_x, player_y))
 
-            # Statue top
+            # --- Statue top ---
             statue_top = pygame.image.load("img/maps/statue_top.png").convert_alpha()
-            stat_scaled = pygame.transform.scale(statue_top, (win_w, win_h))
+            stat_scaled = pygame.transform.scale(statue_top, (self.win_w, self.win_h))
 
-            # Pick a reference Y for the statue (e.g. its base or midline)
-            statue_y = int(0.45 * win_h)  # adjust to match your statue position
+            statue_y = int(0.45 * self.win_h)
 
-            # Conditional layering: if player is above statue, statue draws in front
-            if self.foot_y < statue_y:
-                sort_y = self.foot_y + 1
+            if player_feet_y < statue_y:
+                sort_y = player_feet_y + 1
             else:
-                sort_y = self.foot_y - 1  # ensure statue sorts before player
-            self.update_player_hitbox()
+                sort_y = player_feet_y - 1
+
             self.update_walk_animation()
             drawables.append((sort_y, stat_scaled, 0, 0))
 
-            # Sort by Y coordinate
+            # Sort and draw
             drawables.sort(key=lambda obj: obj[0])
-
-            # Draw in sorted order
             for _, surface, x, y in drawables:
                 self.window.blit(surface, (x, y))
 
-            # Update hitboxes and animation
-
-            ######### Test Walls ########
+            # Debug
             if self.debug_mode:
-
                 pygame.draw.rect(self.window, (255, 0, 0), self.player_hitbox, 2)
                 pygame.draw.rect(self.window, (0, 255, 0), self.player_footbox, 2)
                 pygame.draw.rect(self.window, (0, 0, 255), self.punkin_hitbox, 2)
@@ -312,42 +343,63 @@ class OverworldManager:
                     font = pygame.font.SysFont(None, 20)
                     label = font.render(name, True, (255, 255, 255))
                     self.window.blit(label, (rect.x, rect.y - 18))
-                pygame.draw.rect(self.window, (255, 0, 0), self.player_footbox, 2)
                 self.window.blit(self.collision_map_scaled, (0, 0))
-        if self.current_map == "room":
-            # self.debug_mode = True
-            win_w, win_h = self.window.get_size()
-            drawables = []
 
-            # Scale background once
+                ############################################ ROOM ##############################################
+
+        if self.current_map == "room":
+            win_w, win_h = self.window.get_size()
+            tile_w = win_w / self.grid_w
+            tile_h = win_h / self.grid_h
+
+            # Load collision map
             self.collision_map_scaled = self.load_map("room_collision_exit3.png")
+
+            # Draw room background
             room_scaled = pygame.transform.scale(self.room, (win_w, win_h))
             self.window.blit(room_scaled, (0, 0))
-            # self.window.blit(self.collision_map_scaled, (0, 0))
-            # Player
-            self.win_w = self.window.get_width()
-            self.win_h = self.window.get_height()
-            player_w, player_h = (self.player_w * 3), (self.player_h * 3)
 
-            player_x = int(self.player_pos[0] * win_w)
-            player_y = int(self.player_pos[1] * win_h)
+            # Update hitboxes
+            if self.no_teleport == False:
+                self.player_tile_x = self.room_spawn_x
+                self.player_tile_y = self.room_spawn_y
+                self.no_teleport = True
 
+            self.update_player_hitbox()
+
+            # --- ROOM PLAYER SCALE (bigger than overworld) ---
+            player_w = tile_w * 2.5  # adjust until it looks right
+            player_h = tile_h * 5
+
+            player_x = self.player_hitbox.x
+            player_y = self.player_hitbox.y
 
             if self.is_moving and hasattr(self, "walking_frames"):
                 frame = self.walking_frames[self.walking_frame_index]
             else:
                 frame = self.player_sprite
 
-            player_scaled_room = pygame.transform.scale(frame, (player_w, player_h))
-            drawables.append((self.foot_y, player_scaled_room, player_x, player_y))
+            player_scaled = pygame.transform.scale(frame, (int(player_w), int(player_h)))
+            self.window.blit(player_scaled, (player_x, player_y))
 
-            for _, surface, x, y in drawables:
-                self.window.blit(surface, (x, y))
-    def check_exit(self, x, y):
+            if self.debug_mode:
+                pygame.draw.rect(self.window, (255, 0, 0), self.player_hitbox, 2)
+                pygame.draw.rect(self.window, (0, 255, 0), self.player_footbox, 2)
+                self.window.blit(self.collision_map_scaled, (0, 0))
+
+    def check_exit(self):
         if not self.collision_map_scaled:
             return False
-        color = self.collision_map_scaled.get_at((x, y))
-        return color[:3] == (0, 235, 0)
+
+        # Footbox pixel coords
+        x = self.player_footbox.centerx
+        y = self.player_footbox.bottom - 1
+
+        try:
+            color = self.collision_map_scaled.get_at((x, y))
+            return color[:3] == (0, 235, 0)
+        except IndexError:
+            return False
 
     def is_blocked(self, x, y):
         if not self.collision_map_scaled:
@@ -372,8 +424,10 @@ class OverworldManager:
     def move_player(self, direction):
         self.win_w, self.win_h = self.window.get_size()
 
-        move_speed = 0.005
-        next_pos = self.player_pos.copy()
+        # Movement in tile space
+        move_speed = 0.05  # tiles per step (tune this)
+        next_tile_x = self.player_tile_x
+        next_tile_y = self.player_tile_y
 
         if direction != self.player_direction:
             self.set_animation(direction)
@@ -381,55 +435,40 @@ class OverworldManager:
         self.is_moving = True
 
         if direction == "W":
-
-            next_pos[0] -= move_speed
+            next_tile_x -= move_speed
         elif direction == "E":
-
-            next_pos[0] += move_speed
+            next_tile_x += move_speed
         elif direction == "N":
-            next_pos[1] -= move_speed
+            next_tile_y -= move_speed
         elif direction == "S":
-            next_pos[1] += move_speed
+            next_tile_y += move_speed
 
-        next_pos[0] = max(0, min(1, next_pos[0]))
-        next_pos[1] = max(0, min(1, next_pos[1]))
+        # Clamp to grid
+        next_tile_x = max(0, min(self.grid_w - 1, next_tile_x))
+        next_tile_y = max(0, min(self.grid_h - 1, next_tile_y))
 
-        next_x = int(next_pos[0] * self.win_w)
-        next_y = int(next_pos[1] * self.win_h)
-        next_x = max(0, min(next_x, self.window.get_width() - 1))
-        next_y = max(0, min(next_y, self.window.get_height() - 1))
-        scaled_h = int(self.player_h * 3)
-        foot_y = next_y + scaled_h - int(scaled_h * 0.1)
+        # Save old position
+        old_x, old_y = self.player_tile_x, self.player_tile_y
 
-        next_footbox = pygame.Rect(next_x, foot_y, self.player_w, int(scaled_h * 0.1))
-        if self.is_blocked(next_x, self.foot_y):
-            return
-        #
-        # for rect in self.immovable_objects.values():
-        #     if next_footbox.colliderect(rect):
-        #         return  # Block movement
-        if self.current_map == "room":
-            if not self.no_teleport:
-                win_w, win_h = self.window.get_size()
-                self.player_pos = [300 / win_w, 375 / win_h]
-
-            pygame.draw.rect(self.window, (255, 0, 255), (next_x, foot_y, 3, 3))
-            print("player_pos:", self.player_pos)
-            print("screen coords:", next_x, next_y)
-            print("foot_y:", foot_y)
-
-            if self.is_blocked(next_x, foot_y):
-
-                print("blocked")
-                self.no_teleport = True
-                return
-
-            elif self.check_exit(next_x, foot_y):
-                print("exit")
-                self.current_map = "Patch"
-                self.no_teleport = False
-        self.player_pos = next_pos
+        # Try candidate position
+        self.player_tile_x, self.player_tile_y = next_tile_x, next_tile_y
         self.update_player_hitbox()
+
+        # Sample collision at feet
+        sample_x = self.player_footbox.centerx
+        sample_y = self.player_footbox.bottom - 1
+
+        if self.is_blocked(sample_x, sample_y):
+            # Revert if blocked
+            self.player_tile_x, self.player_tile_y = old_x, old_y
+            self.update_player_hitbox()
+            return
+
+        # Commit movement (already set above, but this keeps intent clear)
+        self.player_tile_x = next_tile_x
+        self.player_tile_y = next_tile_y
+        self.update_player_hitbox()
+
 
     def process_input(self, keys):
 
