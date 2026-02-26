@@ -106,10 +106,17 @@ class UIManager:
         x = int(win_w * anchor_x_ratio)
         y = int(win_h * anchor_y_ratio)
 
+
+
         if character.sprite_path:
             sprite = pygame.image.load(character.sprite_path).convert_alpha()
             sprite = pygame.transform.scale(sprite, (sprite_w, sprite_h))
             self.window.blit(sprite, (x, y))
+        # if character.sprite_path and character.name == "Vincent":
+        #     sprite = pygame.image.load(character.sprite_path).convert_alpha()
+        #     sprite = pygame.transform.scale(sprite, (16 *3, 16*4))
+        #     self.window.blit(sprite, (x, y))
+        # todo make every portrait sprite the same size so blitting it can be reusable
         else:
             fallback_w, fallback_h = int(win_w * 0.1), int(win_h * 0.15)
             pygame.draw.rect(self.window, "darkgray", (x, y, fallback_w, fallback_h))
@@ -203,6 +210,7 @@ class UIManager:
         for card, rect in self.card_buttons:
             if rect.collidepoint(mouse_pos):
                 if hasattr(card, "art") and card.art:
+                    #todo fix the last card on the screen showing off screen when hovering
                     scaled_art = pygame.transform.scale(card.art, (300, 450))
                     self.window.blit(scaled_art, (rect.x, rect.y - 360))
 

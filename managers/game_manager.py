@@ -132,7 +132,7 @@ class GameManager:
         self.enemy.calc_energy(self.enemy.rolls, combo_score)
 
         for card in self.enemy.hand[:]:
-            if self.enemy.energy >= card.cost and card.card_type == "attack":
+            if self.enemy.energy >= card.cost:
                 self.enemy.activate_card(card, self.player)
                 self.enemy.deck.discard_pile.append(card)
 
@@ -336,7 +336,7 @@ class GameManager:
                 return
 
  #################### OVERWORLD DIALOGUE and other stuff ######################
-        if self.state in ("overworld", "room"):
+        if self.state in ("overworld", "room", "w_patch"):
 
             self.music()
             self.keys = pygame.key.get_pressed()
@@ -347,7 +347,6 @@ class GameManager:
                 self.overworld.current_map = "room"
                 self.state = "room"
 
-                # ⭐ THIS WAS MISSING ⭐
                 self.overworld.player_tile_x = self.overworld.room_spawn_x
                 self.overworld.player_tile_y = self.overworld.room_spawn_y
                 self.overworld.update_player_hitbox()
@@ -366,6 +365,31 @@ class GameManager:
                 self.overworld.update_player_hitbox()
 
                 return
+            if self.overworld.player_tile_x < 1 and self.overworld.current_map == "Patch":
+                print("loading West Patch")
+                self.overworld.current_map = "w_patch"
+                # self.overworld.load_map("w_patch_proto.png")
+                self.overworld.player_tile_x = 14
+                self.overworld.player_tile_y = 5
+
+                self.music()
+                self.overworld.update_player_hitbox()
+                return
+            if self.overworld.player_tile_x > 14 and self.overworld.current_map == "w_patch":
+                print("back to Patch Main")
+                self.overworld.current_map = "Patch"
+                self.overworld.player_tile_x = 1
+                self.overworld.player_tile_y = 5
+
+                return
+            if self.overworld.check_collision and self.overworld.current_map == "w_patch" and self.keys[pygame.K_SPACE]:
+                self.enemy = Character("Vincent", "trickster", 50, 50, 0, ProtoDeck)
+                self.enemy.sprite_path = "img/characters/vincent.png"
+                self.start_combat()
+
+            #todo write the tutorial sequence with Vincent
+
+
 
 
 
@@ -464,6 +488,8 @@ class GameManager:
 
 
 
+
+#todo split out the combat portion of this into a combat_manager, and the rest should handle loading animations, maps, objects, enemies, characters etc. this is the gameRunner
 
 
 

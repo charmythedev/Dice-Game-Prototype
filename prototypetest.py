@@ -48,5 +48,5 @@ while running:
 
     gm.update()
     clock.tick(60)
-
+#todo this should just run the game, noit run any checks, all the managers exist here and work together
 pygame.quit()

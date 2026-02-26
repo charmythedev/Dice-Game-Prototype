@@ -12,12 +12,14 @@ class OverworldManager:
         self.room_spawn_x = 7.0
         self.room_spawn_y = 9
 
-        self.patch_spawn_x = 7
-        self.patch_spawn_y = 12
+        self.patch_spawn_x = 2
+        self.patch_spawn_y = 3
 
         self.punkin_sprite = pygame.image.load("img/characters/punkin 1.png").convert_alpha()
         self.player_sprite = pygame.image.load("img/characters/char placeholder 2.png").convert_alpha()
+
         self.background = pygame.image.load("img/maps/shifty town 1.png").convert()
+
         self.current_map = "Patch"
         self.room = pygame.image.load("img/maps/punkin room 1.png").convert()
         self.collision_map_scaled = self.load_map("town_collision_map1.png")
@@ -87,6 +89,16 @@ class OverworldManager:
 
         self.rebuild_immovable_objects()
 
+        ###### VINCENT Hitbox #####
+        self.tile_size = 16
+        self.tile_x = 2
+        self.tile_y = 9
+        pixel_x = self.tile_x * self.tile_size
+        pixel_y = self.tile_y * self.tile_size
+        if self.current_map == "w_patch":
+            self.vincent_hitbox = pygame.Rect(pixel_x, pixel_y, 16, 16)
+
+
     def draw_info(self, message):
         font = pygame.font.SysFont(None, 24)
         info = pygame.Rect(30, 450, 700, 150)
@@ -97,6 +109,7 @@ class OverworldManager:
         self.window.blit(text_surface, (info.x + 30, info.y + 30))
 
         print(f"drew info with msg: {message}")
+        # todo this needs to be a method of an object in the world, maybe make an object class each with a description and then use coordinates to determine where they live
 
     #### todo refactor display info, make info_box a method that takes text as argument, ** kwargs for enemies, portraits, none for signs
     def display_info(self, punkin_defeated=False):
@@ -139,6 +152,7 @@ class OverworldManager:
             self.window.blit(no_text, (self.no_button.x + 30, self.no_button.y + 8))
 
         return True
+    # todo refactor this as a method for an NPC object
 
     def check_statue_collision(self):
         for name, rect in self.immovable_objects.items():
@@ -147,6 +161,7 @@ class OverworldManager:
                 if self.player_hitbox.colliderect(rect):
                     # self.sign_timer = 60
                     return True
+                ## this is a band aid
 
     def signs(self):
         statue_info = ['"Jack: Hero of Patch"']
@@ -159,6 +174,7 @@ class OverworldManager:
 
         text = font.render(statue_info[0], True, (255, 255, 255))
         self.window.blit(text, (info_box.x + 275, info_box.y + 60))
+        # once again needs to be it's own method for objects that we pass into OM
 
     def get_direction(self, keys):
         if keys[pygame.K_a]:
@@ -188,9 +204,12 @@ class OverworldManager:
             player_h = tile_h * 2
 
         # --- Room scale ---
-        else:  # self.current_map == "room"
+        elif self.current_map == "room":
             player_w = tile_w * 2.5  # match your room sprite scale
             player_h = tile_h * 5
+        else:
+            player_w = tile_w * 1
+            player_h = tile_h * 2
 
         # Main hitbox
         self.player_hitbox.update(
@@ -201,7 +220,7 @@ class OverworldManager:
         )
 
         # Footbox (bottom 10%)
-        foot_h = int(player_h * 0.1)
+        foot_h = int(player_h * 0.2)
         foot_y = player_y + player_h - foot_h
 
         self.player_footbox.update(
@@ -217,7 +236,6 @@ class OverworldManager:
             int(foot_h)
         )
 
-    #### todo fix hitboxes wowza they're messed up
     def make_scaled_rect(self, x_r, y_r, w_r, h_r):
         x = int(x_r * self.win_w)
         y = int(y_r * self.win_h)
@@ -228,6 +246,7 @@ class OverworldManager:
     def check_collision(self):
 
         ### todo make this work for any enemy (actually update to reflect enemies that talk and those that dont)
+        # make this a method of an enemy object, every enemy object should have its own rect
         punkin_w, punkin_h = int(self.win_w * 0.08), int(self.win_h * 0.14)
         punkin_x = int(self.punkin_pos[0] * self.win_w)
         punkin_y = int(self.punkin_pos[1] * self.win_h)
@@ -246,6 +265,7 @@ class OverworldManager:
         self.immovable_objects = {}
         for name, (x_r, y_r, w_r, h_r) in self.immovable_defs.items():
             self.immovable_objects[name] = self.make_scaled_rect(x_r, y_r, w_r, h_r)
+            ### Outdated with new collision system
 
     def set_animation(self, direction):
         if direction in self.animations:
@@ -271,9 +291,15 @@ class OverworldManager:
         win_w, win_h = self.window.get_size()
         raw = pygame.image.load(f"./img/maps/{map_name}").convert_alpha()
         return pygame.transform.scale(raw, (win_w, win_h))
+    def scale_map(self):
+        bg_scaled = pygame.transform.scale(self.background, (self.win_w, self.win_h))
+
+        self.window.blit(bg_scaled, (0, 0))
+
 
     def draw(self):
         # Always refresh window size
+        ### this needs a huge refactor, draw should take args? this will help draw order, and more but goodness
         self.win_w, self.win_h = self.window.get_size()
         tile_w = self.win_w / self.grid_w
         tile_h = self.win_h / self.grid_h
@@ -281,10 +307,12 @@ class OverworldManager:
         if self.current_map == "Patch":
             # Load collision map for Patch
             self.collision_map_scaled = self.load_map("town_collision_map1.png")
+            self.background = self.load_map("shifty town 1.png")
 
-            # Background
-            bg_scaled = pygame.transform.scale(self.background, (self.win_w, self.win_h))
-            self.window.blit(bg_scaled, (0, 0))
+            # patch = self.load_map("shifty town 1.png")
+            # self.window.blit(patch, (0, 0))
+
+            self.scale_map()
 
             # Update hitboxes before drawing
             self.update_player_hitbox()
@@ -387,6 +415,37 @@ class OverworldManager:
                 pygame.draw.rect(self.window, (0, 255, 0), self.player_footbox, 2)
                 self.window.blit(self.collision_map_scaled, (0, 0))
 
+                ###################### W PATCH #################################
+        if self.current_map == "w_patch":
+            self.background = pygame.image.load("img/maps/w_patch_proto.png").convert_alpha()
+
+            self.collision_map_scaled = self.load_map("w_patch_prot_colission.png")
+            self.scale_map()
+
+            player_w = tile_w * 1  # adjust until it looks right
+            player_h = tile_h * 2
+
+            player_x = self.player_hitbox.x
+            player_y = self.player_hitbox.y
+
+            if self.is_moving and hasattr(self, "walking_frames"):
+                frame = self.walking_frames[self.walking_frame_index]
+            else:
+                frame = self.player_sprite
+
+            player_scaled = pygame.transform.scale(frame, (int(player_w), int(player_h)))
+            self.window.blit(player_scaled, (player_x, player_y))
+            if self.debug_mode:
+                pygame.draw.rect(self.window, (255, 0, 0), self.player_hitbox, 2)
+                pygame.draw.rect(self.window, (0, 255, 0), self.player_footbox, 2)
+                self.window.blit(self.collision_map_scaled, (0, 0))
+
+            ## todo something isnt scaling or loading properly with the collision map in west patch
+
+
+
+            # todo turn the if current map section ito a method
+            
     def check_exit(self):
         if not self.collision_map_scaled:
             return False
@@ -394,7 +453,6 @@ class OverworldManager:
         # Footbox pixel coords
         x = self.player_footbox.centerx
         y = self.player_footbox.bottom - 1
-
         try:
             color = self.collision_map_scaled.get_at((x, y))
             return color[:3] == (0, 235, 0)
@@ -408,6 +466,7 @@ class OverworldManager:
         try:
             color = self.collision_map_scaled.get_at((x, y))
             print(f"BLOCK CHECK at ({x}, {y}) → {color}")
+            print(f'player coords: ({self.player_tile_x}, {self.player_tile_y})')
             return color[:3] == (235, 0, 0)
         except IndexError:
             return True
@@ -454,15 +513,25 @@ class OverworldManager:
         self.player_tile_x, self.player_tile_y = next_tile_x, next_tile_y
         self.update_player_hitbox()
 
-        # Sample collision at feet
-        sample_x = self.player_footbox.centerx
-        sample_y = self.player_footbox.bottom - 1
+        ##### Test footbox (prolly way too overdone)
 
-        if self.is_blocked(sample_x, sample_y):
-            # Revert if blocked
-            self.player_tile_x, self.player_tile_y = old_x, old_y
-            self.update_player_hitbox()
-            return
+        sample_x = (self.player_footbox.centerx - 9,
+                    self.player_footbox.centerx + 9)
+        sample_y = (self.player_footbox.top,
+                    self.player_footbox.bottom)
+
+        sample_points = [
+            (sample_x[0], sample_y[0]),  # left, top
+            (sample_x[1], sample_y[0]),  # right, top
+            (sample_x[0], sample_y[1]),  # left, bottom
+            (sample_x[1], sample_y[1])  # right, bottom
+        ]
+
+        for foot_range, foot_height in sample_points:
+            if self.is_blocked(foot_range, foot_height):
+                self.player_tile_x, self.player_tile_y = old_x, old_y
+                self.update_player_hitbox()
+                return
 
         # Commit movement (already set above, but this keeps intent clear)
         self.player_tile_x = next_tile_x
