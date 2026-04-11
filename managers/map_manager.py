@@ -1,3 +1,45 @@
+import pygame
+import overworld_manager
+
+
 class Map:
-    def __init__(self):
-        pass
+    def __init__(self, window, map_path, collision_path, top_path):
+        self.window = window
+        self.map_path = map_path
+        self.top_path = top_path
+        self.collision_path = collision_path
+        self.window = window
+        self.tile_size = 16
+        self.map = pygame.image.load(map_path).convert()
+        self.collision = pygame.image.load(collision_path).convert()
+        self.top = pygame.image.load(top_path).convert()
+
+        self.win_h = window.get_size()[1]
+        self.win_w = window.get_size()[0]
+
+        # need to import overworld somehow to extract player sprite and draw???? maybe not
+        # need exit points/ connections
+        # need animations
+
+    def check_exit(self):
+        for exit in self.exits:
+            pass
+        #todo make this seamlessly load entrances and exits (ex: if exit:w, start in E connection of next map, etc.)
+    def is_blocked(self, x, y):
+        color = self.collision.get_at((x, y))
+        return color == (235, 0, 0)  # red is blocked
+
+    def draw(self):
+        self.map = pygame.transform.scale(self.map, (self.win_w, self.win_h))
+        self.top = pygame.transform.scale(self.top, (self.win_w, self.win_h))
+        self.window.blit(self.map, (0, 0))
+        #blit character
+        self.window.blit(self.top, (0, 0))
+        # blit animation frames
+
+
+
+
+
+
+

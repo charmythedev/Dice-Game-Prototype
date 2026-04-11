@@ -384,7 +384,7 @@ class GameManager:
                 return
             if self.overworld.check_collision and self.overworld.current_map == "w_patch" and self.keys[pygame.K_SPACE]:
                 self.enemy = Character("Vincent", "trickster", 50, 50, 0, ProtoDeck)
-                self.enemy.sprite_path = "img/characters/vincent.png"
+                self.enemy.sprite_path = "img/characters/vincent portrait.png"
                 self.start_combat()
 
             #todo write the tutorial sequence with Vincent
