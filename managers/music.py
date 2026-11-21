@@ -1,4 +1,7 @@
 import pygame
+from helpers import resource_path
+# todo is this a real manager?
+
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
 pygame.display.set_caption("Dice Game")

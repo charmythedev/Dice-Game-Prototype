@@ -1,4 +1,5 @@
 import pygame
+from helpers import resource_path
 
 class SceneManager:
     def __init__(self, window):
@@ -7,9 +8,9 @@ class SceneManager:
         self.state = "credits"
         self.frames = []
         for i in range(1, 13):
-            frame = pygame.image.load(
+            frame = pygame.image.load(resource_path(
                 f"animation/cliff_scene/cliff scene purp{i}.png"
-            ).convert_alpha()
+            )).convert_alpha()
             self.frames.append(pygame.transform.scale(frame, (self.win_x, self.win_y)))
         self.frame_index = 0
         self.anim_timer = 0

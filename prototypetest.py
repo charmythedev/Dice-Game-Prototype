@@ -1,6 +1,10 @@
 import pygame
 from managers.ui_manager import UIManager
 from managers.game_manager import  GameManager
+import sys, os
+from helpers import resource_path
+
+
 
 #------------------------------------------- UI ---------------------------------------------------------------#
 
@@ -11,6 +15,8 @@ fullscreen = False
 window = pygame.display.set_mode((800, 600), pygame.RESIZABLE)
 clock = pygame.time.Clock()
 pygame.display.set_caption('Dice Game Prototype')
+icon = pygame.image.load(resource_path("img/icon.ico"))
+pygame.display.set_icon(icon)
 
 running = True
 

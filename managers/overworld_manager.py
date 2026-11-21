@@ -1,4 +1,5 @@
 import pygame
+from helpers import resource_path
 
 # todo today 2/12/26 focus on grid system and collision and if it feels right make another map W Patch
 class OverworldManager:
@@ -15,13 +16,13 @@ class OverworldManager:
         self.patch_spawn_x = 2
         self.patch_spawn_y = 3
 
-        self.punkin_sprite = pygame.image.load("img/characters/punkin 1.png").convert_alpha()
-        self.player_sprite = pygame.image.load("img/characters/char placeholder 2.png").convert_alpha()
+        self.punkin_sprite = pygame.image.load(resource_path("img/characters/punkin 1.png")).convert_alpha()
+        self.player_sprite = pygame.image.load(resource_path("img/characters/char placeholder 2.png")).convert_alpha()
 
-        self.background = pygame.image.load("img/maps/shifty town 1.png").convert()
+        self.background = pygame.image.load(resource_path("img/maps/shifty town 1.png")).convert()
 
         self.current_map = "Patch"
-        self.room = pygame.image.load("img/maps/punkin room 1.png").convert()
+        self.room = pygame.image.load(resource_path("img/maps/punkin room 1.png")).convert()
         self.collision_map_scaled = self.load_map("town_collision_map1.png")
         self.player_tile_x = 4.0
         self.player_tile_y = 6.0
@@ -62,7 +63,7 @@ class OverworldManager:
             frames = []
             for i in range(1, 5):
                 path = f"img/characters/walking/proto character {direction}{i}.png"
-                frame = pygame.image.load(path).convert_alpha()
+                frame = pygame.image.load(resource_path(path)).convert_alpha()
                 frames.append(frame)
             self.animations[direction] = frames
 
@@ -121,7 +122,7 @@ class OverworldManager:
         pygame.draw.rect(self.window, (255, 255, 255), portrait_box, 2)
         pygame.draw.rect(self.window, (0, 0, 0), portrait_box.inflate(-4, -4))
 
-        portrait_img = pygame.image.load("img/characters/punkin 1.png").convert_alpha()
+        portrait_img = pygame.image.load(resource_path("img/characters/punkin 1.png")).convert_alpha()
         portrait_scaled = pygame.transform.scale(portrait_img, (portrait_box.width - 8, portrait_box.height - 8))
         self.window.blit(portrait_scaled, (portrait_box.x + 4, portrait_box.y + 4))
 
@@ -281,15 +282,15 @@ class OverworldManager:
         self.walking_frames = []
 
         for i in range(1, 5):
-            frame = pygame.image.load(
-                f"img/characters/walking/proto character {direction}{i}.png").convert_alpha()
+            frame = pygame.image.load(resource_path(
+                f"img/characters/walking/proto character {direction}{i}.png")).convert_alpha()
             self.walking_frames.append(frame)
         self.walking_frame_index = 0
         self.walking_timer = 0
 
     def load_map(self, map_name):
         win_w, win_h = self.window.get_size()
-        raw = pygame.image.load(f"./img/maps/{map_name}").convert_alpha()
+        raw = pygame.image.load(resource_path(f"./img/maps/{map_name}")).convert_alpha()
         return pygame.transform.scale(raw, (win_w, win_h))
     def scale_map(self):
         bg_scaled = pygame.transform.scale(self.background, (self.win_w, self.win_h))
@@ -343,7 +344,7 @@ class OverworldManager:
             drawables.append((player_feet_y, player_scaled, player_x, player_y))
 
             # --- Statue top ---
-            statue_top = pygame.image.load("img/maps/statue_top.png").convert_alpha()
+            statue_top = pygame.image.load(resource_path("img/maps/statue_top.png")).convert_alpha()
             stat_scaled = pygame.transform.scale(statue_top, (self.win_w, self.win_h))
 
             statue_y = int(0.45 * self.win_h)
@@ -417,7 +418,7 @@ class OverworldManager:
 
                 ###################### W PATCH #################################
         if self.current_map == "w_patch":
-            self.background = pygame.image.load("img/maps/w_patch_proto.png").convert_alpha()
+            self.background = pygame.image.load(resource_path("img/maps/w_patch_proto.png")).convert_alpha()
 
             self.collision_map_scaled = self.load_map("w_patch_prot_colission.png")
             self.scale_map()

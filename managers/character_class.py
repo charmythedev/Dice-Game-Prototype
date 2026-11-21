@@ -2,11 +2,8 @@ import random
 from collections import Counter
 import math
 from managers.card import Card
-
 from managers.deck import ProtoDeck
-
-
-# from managers.deck import Deck
+from helpers import resource_path
 
 ## todo: determine what exactly a character can do
 ## todo: create subclasses, levels? xp?

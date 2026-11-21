@@ -1,5 +1,6 @@
 import pygame
 import overworld_manager
+from helpers import resource_path
 
 
 class Map:
@@ -10,9 +11,9 @@ class Map:
         self.collision_path = collision_path
         self.window = window
         self.tile_size = 16
-        self.map = pygame.image.load(map_path).convert()
-        self.collision = pygame.image.load(collision_path).convert()
-        self.top = pygame.image.load(top_path).convert()
+        self.map = pygame.image.load(resource_path(map_path)).convert()
+        self.collision = pygame.image.load(resource_path(collision_path)).convert()
+        self.top = pygame.image.load(resource_path(top_path)).convert()
 
         self.win_h = window.get_size()[1]
         self.win_w = window.get_size()[0]

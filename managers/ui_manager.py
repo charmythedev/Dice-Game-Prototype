@@ -1,5 +1,6 @@
 import pygame
 import random
+from helpers import resource_path
 
 from managers.character_class import Character
 
@@ -42,7 +43,7 @@ class UIManager:
         ######################################## menu  ###########################################################################################
         self.moon_frames = []
         for i in range(1,8):
-            frame = pygame.image.load(f"animation/crescent proto hd{i}.png").convert_alpha()
+            frame = pygame.image.load(resource_path(f"animation/crescent proto hd{i}.png")).convert_alpha()
             self.moon_frames.append(frame)
         self.moon_frame_index = 0
         self.moon_anim_timer = 0
@@ -51,7 +52,7 @@ class UIManager:
 
         self.go_frames = []
         for i in range(1,27):
-            go_frame = pygame.image.load(f"animation/game_over/gameover{i}.png").convert_alpha()
+            go_frame = pygame.image.load(resource_path(f"animation/game_over/gameover{i}.png")).convert_alpha()
             self.go_frames.append(go_frame)
         self.go_frame_index = 0
         self.go_anim_timer = 0
@@ -109,11 +110,11 @@ class UIManager:
 
 
         if character.sprite_path:
-            sprite = pygame.image.load(character.sprite_path).convert_alpha()
+            sprite = pygame.image.load(resource_path(character.sprite_path)).convert_alpha()
             sprite = pygame.transform.scale(sprite, (sprite_w, sprite_h))
             self.window.blit(sprite, (x, y))
         # if character.sprite_path and character.name == "Vincent":
-        #     sprite = pygame.image.load(character.sprite_path).convert_alpha()
+        #     sprite = pygame.image.load(resource_path(character.sprite_path)).convert_alpha()
         #     sprite = pygame.transform.scale(sprite, (16 *3, 16*4))
         #     self.window.blit(sprite, (x, y))
         # todo make every portrait sprite the same size so blitting it can be reusable

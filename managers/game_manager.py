@@ -6,6 +6,9 @@ import pygame
 from managers.ui_manager import UIManager
 import random
 from managers.overworld_manager import OverworldManager
+from helpers import resource_path
+
+
 class GameManager:
 
     def __init__(self, window):
@@ -35,12 +38,12 @@ class GameManager:
         self.enemy = Character("lesser punkin", "trickster", 50, 50,0, EnemyDeck)
         self.enemy.sprite_path = "img/characters/punkin 1.png"
         self.player.sprite_path = "img/character png.png"
-        self.background_sprite = pygame.image.load("img/maps/shifty town 1.png").convert()
-        # self.combat_background = pygame.image.load(self.combat_backgrounds["punkin"]).convert()
+        self.background_sprite = pygame.image.load(resource_path("img/maps/shifty town 1.png")).convert()
+        # self.combat_background = pygame.image.load(resource_path(resource_path(self.combat_backgrounds["punkin"])).convert()
 
         ##music##
         pygame.mixer.init()
-        self.select_sound = pygame.mixer.Sound("music/select.mp3")
+        self.select_sound = pygame.mixer.Sound(resource_path("music/select.mp3"))
         self.current_music = None
 
         #### enemy tokens ####
@@ -85,7 +88,7 @@ class GameManager:
         desired_music = state_to_music.get(self.state)
 
         if desired_music and self.current_music != desired_music:
-             pygame.mixer.music.load(desired_music)
+             pygame.mixer.music.load(resource_path(desired_music))
              pygame.mixer.music.play(-1)
              self.current_music = desired_music
 
@@ -175,7 +178,7 @@ class GameManager:
         self.window.blit(label, (200, 250))
 
     def start_combat(self):
-        pygame.mixer.music.load("music/fight combat v1.mp3")
+        pygame.mixer.music.load(resource_path("music/fight combat v1.mp3"))
         pygame.mixer.music.play(-1)
         self.state = "playing"
         self.turn_phase = self.first_turn()
@@ -368,7 +371,7 @@ class GameManager:
             if self.overworld.player_tile_x < 1 and self.overworld.current_map == "Patch":
                 print("loading West Patch")
                 self.overworld.current_map = "w_patch"
-                # self.overworld.load_map("w_patch_proto.png")
+                # self.overworld.load(resource_path_map("w_patch_proto.png")
                 self.overworld.player_tile_x = 14
                 self.overworld.player_tile_y = 5
 

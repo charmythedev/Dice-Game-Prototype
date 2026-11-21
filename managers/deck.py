@@ -1,9 +1,11 @@
 import random
 from managers.card import Card
+from helpers import resource_path
 
 # to be able to add and remove cards i need a manager system for the decks
 # also will need a for loop eventually to build the decks based on what player chooses
 # but we'll do that later
+
 class ProtoDeck:
     def __init__(self):
         self.cards = self.build_deck()
