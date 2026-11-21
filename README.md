@@ -36,6 +36,17 @@ Those limitations are known and accepted — the purpose was to explore mechanic
 This repository is public **for portfolio and demonstration purposes only**.  
 It is **read-only** and **not accepting external contributions**.
 
+## Live Prototype Demo
+I've provided a link to the current state of the demo:
+  - https://drive.google.com/file/d/1yY4G02PvkUOaw3tZSkeOTomB4xqo2Nco/view?usp=sharing
+
+To Install:
+  - extract all files in zip file
+  - run prototypetest.exe
+  
+  
+  
+
 **All rights reserved.**
 
 ---
