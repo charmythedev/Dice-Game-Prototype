@@ -345,7 +345,7 @@ class GameManager:
             self.keys = pygame.key.get_pressed()
 
             # PATCH → ROOM
-            if self.overworld.current_map == "Patch" and self.overworld.check_exit():
+            if self.overworld.current_map == "Patch" and self.overworld.check_exit() and self.overworld.player_tile_y < 12 :
                 print("loading room")
                 self.overworld.current_map = "room"
                 self.state = "room"
@@ -377,6 +377,20 @@ class GameManager:
 
                 self.music()
                 self.overworld.update_player_hitbox()
+                # self.overworld.move_npc("E")
+                return
+            if self.overworld.player_tile_y > 13 and self.overworld.current_map == "Patch":
+                self.overworld.current_map = "forest"
+                print("current map: forest")
+                self.overworld.player_tile_x = 7
+                self.overworld.player_tile_y = 2
+                self.overworld.update_player_hitbox()
+                return
+            if self.overworld.player_tile_y < 2 and self.overworld.current_map == "forest":
+                self.overworld.current_map = "Patch"
+                self.overworld.player_tile_x = 5
+                self.overworld.player_tile_y = 13
+                self.overworld.update_player_hitbox()
                 return
             if self.overworld.player_tile_x > 14 and self.overworld.current_map == "w_patch":
                 print("back to Patch Main")
@@ -385,7 +399,7 @@ class GameManager:
                 self.overworld.player_tile_y = 5
 
                 return
-            if self.overworld.check_collision and self.overworld.current_map == "w_patch" and self.keys[pygame.K_SPACE]:
+            if self.overworld.check_collision() and self.overworld.current_map == "w_patch" and self.keys[pygame.K_SPACE]:
                 self.enemy = Character("Vincent", "trickster", 50, 50, 0, ProtoDeck)
                 self.enemy.sprite_path = "img/characters/vincent portrait.png"
                 self.start_combat()
@@ -397,10 +411,11 @@ class GameManager:
 
 
             if self.overworld.check_collide_obj() and self.keys[pygame.K_SPACE]:
-                self.overworld.msg_timer = 60  # show for 60 frames
+                self.overworld.msg_timer = 45  # show for 60 frames
 
             if self.overworld.msg_timer > 0:
-                self.overworld.draw_info("you can't open that.... yet")
+                self.overworld.draw_info(self.overworld.check_collide_obj())
+                print(self.overworld.check_collide_obj())
                 pygame.display.update()
                 self.overworld.msg_timer -= 1
                 return
@@ -481,7 +496,7 @@ class GameManager:
             self.overworld.draw()
             pygame.display.update()
 
-        elif self.state == "credits":
+        if self.state == "credits":
             print("rolling credits")
             self.music()
             self.sm.play_credits(self.window)

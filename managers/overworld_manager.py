@@ -1,5 +1,10 @@
 import pygame
+import helpers
 from helpers import resource_path
+from managers.interaction import interaction
+from managers.animation_manager import AnimatedSprite
+from managers.map_manager import Map
+from random import randint
 
 # todo today 2/12/26 focus on grid system and collision and if it feels right make another map W Patch
 class OverworldManager:
@@ -12,6 +17,10 @@ class OverworldManager:
         self.win_w, self.win_h = window.get_size()
         self.room_spawn_x = 7.0
         self.room_spawn_y = 9
+        self.is_flying = True
+        self.interactions = []
+        self.npcs = []
+        self.sprites =[]
 
         self.patch_spawn_x = 2
         self.patch_spawn_y = 3
@@ -19,6 +28,7 @@ class OverworldManager:
         self.punkin_sprite = pygame.image.load(resource_path("img/characters/punkin 1.png")).convert_alpha()
         self.player_sprite = pygame.image.load(resource_path("img/characters/char placeholder 2.png")).convert_alpha()
 
+        self.vincent_sprite = pygame.image.load(resource_path("img/characters/vincent1.png")).convert_alpha()
         self.background = pygame.image.load(resource_path("img/maps/shifty town 1.png")).convert()
 
         self.current_map = "Patch"
@@ -26,6 +36,9 @@ class OverworldManager:
         self.collision_map_scaled = self.load_map("town_collision_map1.png")
         self.player_tile_x = 4.0
         self.player_tile_y = 6.0
+        ################ PRep animation coutner ##############
+        self.prep_counter = 15
+        ##############################
 
         # self.player_pos = [0.25, 0.36]  # old
         self.punkin_pos = [0.1875, 0.666]
@@ -45,6 +58,13 @@ class OverworldManager:
 
         self.player_hitbox = pygame.Rect(0, 0, 0, 0)
         self.player_footbox = pygame.Rect(0,0,0,0)
+
+        self.npc_tile_x = 1.5
+        self.npc_tile_y = 8.5
+
+        self.npc_hitbox = pygame.Rect(0, 0, 0, 0)
+        self.npc_footbox = pygame.Rect(0, 0, 0, 0)
+        self.npc_direction = ""
 
 
         # dialogue timer and response
@@ -67,8 +87,56 @@ class OverworldManager:
                 frames.append(frame)
             self.animations[direction] = frames
 
+            self.npc_walking_frames = []
+
+            for i in range(1, 11):
+                frame = pygame.image.load(
+                    resource_path(f"img/characters/walking/vincent{i}.png")
+                ).convert_alpha()
+
+                self.npc_walking_frames.append(frame)
+
+            self.npc_walking_frame_index = 0
+            self.npc_walking_timer = 0
+    ######## LOAD ANIMATED SPRITES ################
+        self.torch = AnimatedSprite(self.window, "torch", 3, "objects", 10, 8)
+        self.torch.idle = [0,2]
+        self.torch.state = "idle"
+        self.punkin_1 = AnimatedSprite(self.window, "punkin 1", 5, "characters",10,8)
+        self.npcs.append(self.punkin_1)
+        self.punkin_1.state = "moving"
+        for key in self.punkin_1.directional_frames:
+            self.punkin_1.directional_frames[key] = [0, 4]
+
+        self.more_crows = []
+        for i in range(20):
+            crow = AnimatedSprite(self.window, "crow 1", 5, "objects",randint(0,12), randint(0,12))
+            crow.prep = [0, 1]
+            crow.idle = [0, 0]
+            crow.directional_frames["w"] = [2, 4]
+            crow.move_speed = 0.08
+
+            crow.spooked = False
+            crow.prep_counter = 20
+            self.more_crows.append(crow)
+
+
+
+        self.crow = AnimatedSprite(self.window, "crow 1", 5, "objects",9, 6)
+        self.crow.prep = [0, 1]
+        self.crow.idle = [0, 0]
+        self.crow.directional_frames["w"] = [2, 4]
+        self.spooked = False
+        self.crow.move_speed = 0.08
+
+        self.crow.state = "idle"
         ########### DEBUG MODE ################
         self.debug_mode = False
+        ######################## MAPS ###########
+        self.forest = Map(self.window, r"C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\maps\ancient_forest_bot.png",
+                     r"C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\maps\ancient_forest_collision.png",
+                     r"C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\maps\ancient_forest_top_v1.png",
+                     )
 
 
         self.immovable_defs = {
@@ -99,6 +167,28 @@ class OverworldManager:
         if self.current_map == "w_patch":
             self.vincent_hitbox = pygame.Rect(pixel_x, pixel_y, 16, 16)
 
+        # if self.current_map == "room":
+        #     self.tv = interaction(14,11, 2,5,"It looks like there's a commercial for cat food on")
+        #     self.interactions=[self.tv]
+
+    def draw_interaction_hitboxes(self):
+
+        for i in self.interactions:
+            rect = helpers.make_tile_rect(
+                i.x,
+                i.y,
+                i.tile_w,
+                i.tile_h,
+                self.win_w,
+                self.win_h
+            )
+
+            pygame.draw.rect(
+                self.window,
+                (255, 0, 255),
+                rect,
+                2
+            )
 
     def draw_info(self, message):
         font = pygame.font.SysFont(None, 24)
@@ -246,19 +336,38 @@ class OverworldManager:
 
     def check_collision(self):
 
-        ### todo make this work for any enemy (actually update to reflect enemies that talk and those that dont)
-        # make this a method of an enemy object, every enemy object should have its own rect
-        punkin_w, punkin_h = int(self.win_w * 0.08), int(self.win_h * 0.14)
-        punkin_x = int(self.punkin_pos[0] * self.win_w)
-        punkin_y = int(self.punkin_pos[1] * self.win_h)
-        punkin_hitbox = pygame.Rect(punkin_x, punkin_y, punkin_w, punkin_h)
+        for npc in self.npcs:
 
-        return self.player_hitbox.colliderect(punkin_hitbox)
+            if self.player_hitbox.colliderect(
+                    npc.get_hitbox()):
+                return npc
+
+        return None
 
     def check_collide_obj(self):
-        for name, rect in self.immovable_objects.items():
+        for i in self.interactions:
+
+            rect = helpers.make_tile_rect(
+                i.x,
+                i.y,
+                i.tile_w,
+                i.tile_h,
+                self.win_w,
+                self.win_h
+            )
+
+            # pygame.draw.rect(
+            #     self.window,
+            #     (255, 0, 255),
+            #     rect,
+            #     2
+            # )
             if self.player_footbox.colliderect(rect):
-                return name
+                # print("colliding with", i)
+                return i.description
+        # for name, rect in self.immovable_objects.items():
+        #     if self.player_footbox.colliderect(rect):
+        #         return name
         return None
 
     ### todo make modular for any immovable
@@ -272,7 +381,7 @@ class OverworldManager:
         if direction in self.animations:
 
             self.walking_frames = self.animations[direction]
-            print(f"SET ANIMATION: {direction}, frames loaded:", len(self.walking_frames))
+            # print(f"SET ANIMATION: {direction}, frames loaded:", len(self.walking_frames))
             self.walking_frame_index = 0
             self.walking_timer = 0
         else:
@@ -296,6 +405,10 @@ class OverworldManager:
         bg_scaled = pygame.transform.scale(self.background, (self.win_w, self.win_h))
 
         self.window.blit(bg_scaled, (0, 0))
+    def draw_order(self, screen):
+        for s in sorted(self.sprites, key = lambda sprite: sprite.rect.bottom):
+            s.draw()
+
 
 
     def draw(self):
@@ -321,12 +434,12 @@ class OverworldManager:
             drawables = []
 
             # --- Punkin ---
-            punkin_w, punkin_h = int(self.win_w * 0.08), int(self.win_h * 0.14)
-            punkin_x = int(self.punkin_pos[0] * self.win_w)
-            punkin_y = int(self.punkin_pos[1] * self.win_h)
-            punkin_scaled = pygame.transform.scale(self.punkin_sprite, (punkin_w, punkin_h))
-            punkin_feet_y = punkin_y + punkin_h
-            drawables.append((punkin_feet_y, punkin_scaled, punkin_x, punkin_y))
+            # punkin_w, punkin_h = int(self.win_w * 0.08), int(self.win_h * 0.14)
+            # punkin_x = int(self.punkin_pos[0] * self.win_w)
+            # punkin_y = int(self.punkin_pos[1] * self.win_h)
+            # punkin_scaled = pygame.transform.scale(self.punkin_sprite, (punkin_w, punkin_h))
+            # punkin_feet_y = punkin_y + punkin_h
+            # drawables.append((punkin_feet_y, punkin_scaled, punkin_x, punkin_y))
 
             # --- Player ---
             player_w = self.player_hitbox.width
@@ -357,6 +470,10 @@ class OverworldManager:
             self.update_walk_animation()
             drawables.append((sort_y, stat_scaled, 0, 0))
 
+            self.punkin_1.follow_path()
+            self.punkin_1.advance_image()
+            self.punkin_1.draw()
+
             # Sort and draw
             drawables.sort(key=lambda obj: obj[0])
             for _, surface, x, y in drawables:
@@ -364,6 +481,7 @@ class OverworldManager:
 
             # Debug
             if self.debug_mode:
+                self.draw_interaction_hitboxes()
                 pygame.draw.rect(self.window, (255, 0, 0), self.player_hitbox, 2)
                 pygame.draw.rect(self.window, (0, 255, 0), self.player_footbox, 2)
                 pygame.draw.rect(self.window, (0, 0, 255), self.punkin_hitbox, 2)
@@ -373,10 +491,18 @@ class OverworldManager:
                     label = font.render(name, True, (255, 255, 255))
                     self.window.blit(label, (rect.x, rect.y - 18))
                 self.window.blit(self.collision_map_scaled, (0, 0))
+                helpers.draw_grid(self)
 
                 ############################################ ROOM ##############################################
 
         if self.current_map == "room":
+            drawables = []
+            self.tv = interaction(13,10, 2,7,"It looks like there's a commercial for cat food on", item=False)
+            self.cat = interaction(10, 5, 1, 2, "It's Cat O'Clock")
+            self.bookcase = interaction(1,8,2,1,"There are lots of gardening books.")
+            self.interactions=[self.tv, self.cat, self.bookcase]
+            # print("length of interactions array",len(self.interactions))
+            # print(self.interactions[0].hitbox)
             win_w, win_h = self.window.get_size()
             tile_w = win_w / self.grid_w
             tile_h = win_h / self.grid_h
@@ -412,12 +538,17 @@ class OverworldManager:
             self.window.blit(player_scaled, (player_x, player_y))
 
             if self.debug_mode:
+                helpers.draw_grid(self)
+                self.draw_interaction_hitboxes()
                 pygame.draw.rect(self.window, (255, 0, 0), self.player_hitbox, 2)
                 pygame.draw.rect(self.window, (0, 255, 0), self.player_footbox, 2)
-                self.window.blit(self.collision_map_scaled, (0, 0))
+                # self.window.blit(self.collision_map_scaled, (0, 0))
 
                 ###################### W PATCH #################################
         if self.current_map == "w_patch":
+
+            self.is_flying = True
+            print("IN W PATCH")
             self.background = pygame.image.load(resource_path("img/maps/w_patch_proto.png")).convert_alpha()
 
             self.collision_map_scaled = self.load_map("w_patch_prot_colission.png")
@@ -426,22 +557,122 @@ class OverworldManager:
             player_w = tile_w * 1  # adjust until it looks right
             player_h = tile_h * 2
 
+            vincent_w = tile_w * 2
+            vincent_h = tile_h * 4
+
+
+
             player_x = self.player_hitbox.x
             player_y = self.player_hitbox.y
+            npc_frame = self.npc_walking_frames[self.npc_walking_frame_index]
+            print("PLayer X:", player_x)
+            if player_x < 640:
+
+                self.update_npc_animation(loop=False)
+                if self.npc_walking_frame_index > 5:
+                    self.move_npc("S")
+
+            vincent_x = self.npc_tile_x * tile_w
+            vincent_y = self.npc_tile_y * tile_h
 
             if self.is_moving and hasattr(self, "walking_frames"):
                 frame = self.walking_frames[self.walking_frame_index]
             else:
                 frame = self.player_sprite
-
+            vincent_scaled = pygame.transform.scale(npc_frame, (int(vincent_w), int(vincent_h)))
             player_scaled = pygame.transform.scale(frame, (int(player_w), int(player_h)))
             self.window.blit(player_scaled, (player_x, player_y))
+            self.window.blit(vincent_scaled, (vincent_x, vincent_y))
+            self.torch.advance_image()
+            self.torch.draw()
+
             if self.debug_mode:
                 pygame.draw.rect(self.window, (255, 0, 0), self.player_hitbox, 2)
                 pygame.draw.rect(self.window, (0, 255, 0), self.player_footbox, 2)
                 self.window.blit(self.collision_map_scaled, (0, 0))
 
             ## todo something isnt scaling or loading properly with the collision map in west patch
+        if self.current_map == "forest":
+            self.crow.strip_from_sheet()
+
+            player_x = self.player_hitbox.x
+            player_y = self.player_hitbox.y
+            player_w = tile_w * 1  # adjust until it looks right
+            player_h = tile_h * 2
+            ("loading forest")
+            self.collision_map_scaled = self.forest.collision
+
+            tree = interaction(1,2,16,16,"spooky")
+            self.interactions = [tree]
+            drawables = []
+            self.forest.interactions.append(tree)
+            self.forest.draw()
+            self.crow.draw()
+            for crow in self.more_crows:
+                crow.draw()
+
+
+            (self.crow.get_hitbox())
+            # self.window.blit(self.collision_map_scaled, (0, 0))
+            if self.is_moving and hasattr(self, "walking_frames"):
+                frame = self.walking_frames[self.walking_frame_index]
+            else:
+                frame = self.player_sprite
+            if (
+                    abs(self.player_tile_x - self.crow.tile_x) <= 2
+                    and
+                    abs(self.player_tile_y - self.crow.tile_y) <= 2
+            ):
+                print("you spooked the crow")
+                self.spooked = True
+                print("you spooked the crow")
+            if self.spooked == True:
+                if self.prep_counter > 0:
+                    self.crow.state = "prep"
+                    self.crow.direction = "n"
+
+                    self.crow.advance_image()
+                    self.crow.move()
+                    self.crow.draw()
+
+                    self.prep_counter -= 1
+                else:
+                    self.crow.state = "moving"
+                    self.crow.direction = "w"
+                    self.crow.advance_image()
+                    self.crow.move()
+            for crow in self.more_crows:
+                if (
+                        abs(self.player_tile_x - crow.tile_x) <= 2
+                        and
+                        abs(self.player_tile_y - crow.tile_y) <= 2
+                ):
+                    print("you spooked the crow")
+                    crow.spooked = True
+                    print("you spooked the crow")
+                if crow.spooked == True:
+                    if crow.prep_counter > 0:
+                        crow.state = "prep"
+                        crow.direction = "n"
+
+                        crow.advance_image()
+                        crow.move()
+                        crow.draw()
+
+                        crow.prep_counter -= 1
+                    else:
+                        crow.state = "moving"
+                        crow.direction = "w"
+                        crow.advance_image()
+                        crow.move()
+
+
+
+
+
+            player_scaled = pygame.transform.scale(frame, (int(player_w), int(player_h)))
+            self.window.blit(player_scaled, (player_x, player_y))
+            self.forest.draw_top()
 
 
 
@@ -466,8 +697,8 @@ class OverworldManager:
         # todo refactor to accept any collision map make current_collision_map the variable
         try:
             color = self.collision_map_scaled.get_at((x, y))
-            print(f"BLOCK CHECK at ({x}, {y}) → {color}")
-            print(f'player coords: ({self.player_tile_x}, {self.player_tile_y})')
+            # print(f"BLOCK CHECK at ({x}, {y}) → {color}")
+            # print(f'player coords: ({self.player_tile_x}, {self.player_tile_y})')
             return color[:3] == (235, 0, 0)
         except IndexError:
             return True
@@ -477,7 +708,7 @@ class OverworldManager:
         if self.is_moving and hasattr(self, "walking_frames"):
             self.walking_timer += 1
             if self.walking_timer >= 12:
-                print("Frame:", self.walking_frame_index, "/", len(self.walking_frames))
+                ("Frame:", self.walking_frame_index, "/", len(self.walking_frames))
                 self.walking_frame_index = (self.walking_frame_index + 1) % len(self.walking_frames)
                 self.walking_timer = 0
 
@@ -485,7 +716,7 @@ class OverworldManager:
         self.win_w, self.win_h = self.window.get_size()
 
         # Movement in tile space
-        move_speed = 0.05  # tiles per step (tune this)
+        move_speed = 0.1  # tiles per step (tune this)
         next_tile_x = self.player_tile_x
         next_tile_y = self.player_tile_y
 
@@ -552,7 +783,89 @@ class OverworldManager:
         if keys[pygame.K_SPACE] and self.player_hitbox.colliderect(self.punkin_hitbox):
             self.display_info()
 
-    def move_npc(self, npc):
+    def move_npc(self, direction):
+        # print("npc y:", self.npc_tile_y)
+        # print("NPC Moving")
+
+        self.win_w, self.win_h = self.window.get_size()
+
+        # Movement in tile space
+        move_speed = 0.07  # tiles per step (tune this)
+        next_tile_x = self.npc_tile_x
+        next_tile_y = self.npc_tile_y
+
+        if direction != self.npc_direction:
+            self.set_animation(direction)
+            self.npc_direction = direction
+        self.is_moving = True
+
+        if direction == "W":
+            next_tile_x -= move_speed
+        elif direction == "E":
+            next_tile_x += move_speed
+        elif direction == "N":
+            next_tile_y -= move_speed
+        elif direction == "S":
+            next_tile_y += move_speed
+        ("next y:", next_tile_y)
+
+        # Clamp to grid
+        next_tile_x = max(0, min(self.grid_w - 1, next_tile_x))
+        next_tile_y = max(0, min(self.grid_h - 1, next_tile_y))
+
+        # Save old position
+        old_x, old_y = self.npc_tile_x, self.npc_tile_y
+
+        # Try candidate position
+        self.npc_tile_x, self.npc_tile_y = next_tile_x, next_tile_y
+        # self.update_npc_hitbox()
+
+        ##### Test footbox (prolly way too overdone)
+
+        sample_x = (self.npc_footbox.centerx - 9,
+                    self.npc_footbox.centerx + 9)
+        sample_y = (self.npc_footbox.top,
+                    self.npc_footbox.bottom)
+
+        sample_points = [
+            (sample_x[0], sample_y[0]),  # left, top
+            (sample_x[1], sample_y[0]),  # right, top
+            (sample_x[0], sample_y[1]),  # left, bottom
+            (sample_x[1], sample_y[1])  # right, bottom
+        ]
+        if self.is_flying == True:
+            pass
+        else:
+            for foot_range, foot_height in sample_points:
+                if self.is_blocked(foot_range, foot_height):
+                    self.npc_tile_x, self.npc_tile_y = old_x, old_y
+                    self.update_npc_hitbox()
+                    # print("BLOCKED")
+                    return
+
+        # Commit movement (already set above, but this keeps intent clear)
+        self.npc_tile_x = next_tile_x
+        self.npc_tile_y = next_tile_y
+        # print("npc y:", self.npc_tile_y)
+        self.update_npc_hitbox()
+
+    def update_npc_animation(self, loop=True):
+
+        self.npc_walking_timer += 1
+
+        if self.npc_walking_timer >= 12:
+
+            if loop:
+                self.npc_walking_frame_index = (
+                                                       self.npc_walking_frame_index + 1
+                                               ) % len(self.npc_walking_frames)
+
+            else:
+                if self.npc_walking_frame_index < len(self.npc_walking_frames) - 1:
+                    self.npc_walking_frame_index += 1
+
+            self.npc_walking_timer = 0
+    def update_npc_hitbox(self):
         pass
 
     ### todo get good and add animations, overlays, research draw order

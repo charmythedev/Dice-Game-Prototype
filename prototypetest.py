@@ -50,7 +50,8 @@ while running:
             if gm.state == "overworld" and gm.overworld.check_statue_collision():
                 gm.overworld.sign_timer = 60
         if gm.state == "overworld" and gm.punkin_defeated:
-            gm.state = "credits"
+            # gm.state = "credits"
+            pass
 
     gm.update()
     clock.tick(60)
