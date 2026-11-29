@@ -343,79 +343,107 @@ class GameManager:
 
             self.music()
             self.keys = pygame.key.get_pressed()
+            print(f"player_x: {self.overworld.player.tile_x}, player_y: {self.overworld.player.tile_y}")
 
-            # PATCH → ROOM
-            if self.overworld.current_map == "Patch" and self.overworld.check_exit() and self.overworld.player_tile_y < 12 :
+            for direction, coord in self.overworld.current_map.exits.items():
+                if direction == "w" and self.overworld.player.tile_x < coord:
+                    if self.overworld.current_map.connections.get(direction) is not None:
+                        self.overworld.current_map = self.overworld.current_map.connections.get(direction)
+                        self.overworld.player.tile_x = 14
+                        return
+                if direction == "n" and self.overworld.player.tile_y < coord:
+                    if self.overworld.current_map.connections.get(direction) is not None:
+                        self.overworld.current_map = self.overworld.current_map.connections.get(direction)
+                        self.overworld.player.tile_y = 13
+                        return
+                if direction == "e" and self.overworld.player.tile_x > coord:
+                    if self.overworld.current_map.connections.get(direction) is not None:
+                        self.overworld.current_map = self.overworld.current_map.connections.get(direction)
+                        self.overworld.player.tile_x = 2
+                        return
+                if direction == "s" and self.overworld.player.tile_y > coord:
+                    if self.overworld.current_map.connections.get(direction) is not None:
+                        self.overworld.current_map = self.overworld.current_map.connections.get(direction)
+                        self.overworld.player.tile_y = 1
+                        return
+
+
+
+            #
+            # # PATCH → ROOM
+            if self.overworld.current_map == self.overworld.patch and self.overworld.check_exit() and self.overworld.player.tile_y < 12 :
                 print("loading room")
-                self.overworld.current_map = "room"
+                self.overworld.current_map = self.overworld.room
                 self.state = "room"
+                self.overworld.player.overworld_state = "inside"
 
-                self.overworld.player_tile_x = self.overworld.room_spawn_x
-                self.overworld.player_tile_y = self.overworld.room_spawn_y
-                self.overworld.update_player_hitbox()
-
-                return
-
-            # ROOM → PATCH
-            if self.overworld.current_map == "room" and self.overworld.check_exit():
-                print("leaving room")
-                self.overworld.current_map = "Patch"
-                self.state = "overworld"
-                #
-
-                self.overworld.player_tile_x = self.overworld.patch_spawn_x
-                self.overworld.player_tile_y = self.overworld.patch_spawn_y
-                self.overworld.update_player_hitbox()
-
-                return
-            if self.overworld.player_tile_x < 1 and self.overworld.current_map == "Patch":
-                print("loading West Patch")
-                self.overworld.current_map = "w_patch"
-                # self.overworld.load(resource_path_map("w_patch_proto.png")
-                self.overworld.player_tile_x = 14
-                self.overworld.player_tile_y = 5
-
-                self.music()
-                self.overworld.update_player_hitbox()
-                # self.overworld.move_npc("E")
-                return
-            if self.overworld.player_tile_y > 13 and self.overworld.current_map == "Patch":
-                self.overworld.current_map = "forest"
-                print("current map: forest")
-                self.overworld.player_tile_x = 7
-                self.overworld.player_tile_y = 2
-                self.overworld.update_player_hitbox()
-                return
-            if self.overworld.player_tile_y < 2 and self.overworld.current_map == "forest":
-                self.overworld.current_map = "Patch"
-                self.overworld.player_tile_x = 5
-                self.overworld.player_tile_y = 13
-                self.overworld.update_player_hitbox()
-                return
-            if self.overworld.player_tile_x > 14 and self.overworld.current_map == "w_patch":
-                print("back to Patch Main")
-                self.overworld.current_map = "Patch"
-                self.overworld.player_tile_x = 1
-                self.overworld.player_tile_y = 5
-
-                return
-            if self.overworld.check_collision() and self.overworld.current_map == "w_patch" and self.keys[pygame.K_SPACE]:
-                self.enemy = Character("Vincent", "trickster", 50, 50, 0, ProtoDeck)
-                self.enemy.sprite_path = "img/characters/vincent portrait.png"
-                self.start_combat()
-
-            #todo write the tutorial sequence with Vincent
-
-
-
+                self.overworld.player.tile_x = self.overworld.room_spawn_x
+                self.overworld.player.tile_y = self.overworld.room_spawn_y
+            #
+            #
+            #     return
+            #
+            # # ROOM → PATCH
+            # if self.overworld.current_map == self.overworld.room and self.overworld.check_exit():
+            #     print("leaving room")
+            #     self.overworld.current_map = self.overworld.patch
+            #     self.state = "overworld"
+            #     self.overworld.player.overworld_state = "overworld"
+            #     self.overworld.no_teleport = False
+            #     #
+            #
+            #     self.overworld.player.tile_x = self.overworld.patch_spawn_x
+            #     self.overworld.player.tile_y = self.overworld.patch_spawn_y
+            #
+            #
+            #     return
+            # if self.overworld.player.tile_x < 1 and self.overworld.current_map == self.overworld.patch:
+            #     print("loading West Patch")
+            #     self.overworld.current_map = self.overworld.w_patch
+            #     # self.overworld.load(resource_path_map("w_patch_proto.png")
+            #     self.overworld.player.tile_x = 14
+            #     self.overworld.player.tile_y = 5
+            #
+            #     self.music()
+            #
+            #     return
+            # if self.overworld.player.tile_y > 13 and self.overworld.current_map == self.overworld.patch:
+            #     self.overworld.current_map = self.overworld.forest
+            #     print("current map: forest")
+            #     self.overworld.player.tile_x = 7
+            #     self.overworld.player.tile_y = 2
+            #
+            #     return
+            # if self.overworld.player.tile_y < 2 and self.overworld.current_map == self.overworld.forest:
+            #     self.overworld.current_map = self.overworld.patch
+            #     self.overworld.player.tile_x = 5
+            #     self.overworld.player.tile_y = 13
+            #
+            #     return
+            # if self.overworld.player.tile_x > 14 and self.overworld.current_map == self.overworld.w_patch:
+            #     print("back to Patch Main")
+            #     self.overworld.current_map = self.overworld.patch
+            #     self.overworld.player.tile_x = 1
+            #     self.overworld.player.tile_y = 5
+            #
+            #     return
+            # if self.overworld.check_collision() and self.overworld.current_map == "w_patch" and self.keys[pygame.K_SPACE]:
+            #     self.enemy = Character("Vincent", "trickster", 50, 50, 0, ProtoDeck)
+            #     self.enemy.sprite_path = "img/characters/vincent portrait.png"
+            #     self.start_combat()
+            #
+            # #todo write the tutorial sequence with Vincent
 
 
-            if self.overworld.check_collide_obj() and self.keys[pygame.K_SPACE]:
+
+
+
+            if self.overworld.check_collide_obj(self.overworld.current_map) and self.keys[pygame.K_SPACE]:
                 self.overworld.msg_timer = 45  # show for 60 frames
 
             if self.overworld.msg_timer > 0:
-                self.overworld.draw_info(self.overworld.check_collide_obj())
-                print(self.overworld.check_collide_obj())
+                self.overworld.draw_info(self.overworld.check_collide_obj(self.overworld.current_map))
+                print(self.overworld.check_collide_obj(self.overworld.current_map))
                 pygame.display.update()
                 self.overworld.msg_timer -= 1
                 return
@@ -491,7 +519,7 @@ class GameManager:
 
 
             # Normal overworld flow
-            self.overworld.player.process_input(self.keys)
+            self.overworld.player.process_input(self.keys, self.overworld.is_blocked)
             self.overworld.draw()
             pygame.display.update()
 

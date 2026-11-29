@@ -44,7 +44,7 @@ class AnimatedSprite:
         self.num_frames = num_frames
         self.scaling = 1.5
         self.frames = self.strip_from_sheet()
-
+        self.original_frames = self.frames.copy()
 
         if self.direction:
 
@@ -57,10 +57,7 @@ class AnimatedSprite:
             self.frame_set_end = end
 
         self.rect = self.frames[self.index].get_rect()
-        self.dimensions = self.frames[0].get_rect()
-        self.dimensions = (int(self.dimensions.w*self.scaling),int(self.dimensions.h*self.scaling))
-        for i in range(len(self.frames)):
-            self.frames[i] = pygame.transform.scale(self.frames[i], self.dimensions)
+        self.set_scale((1.5, 1.5))
 
 
 
@@ -179,11 +176,38 @@ class AnimatedSprite:
         hitbox = self.get_hitbox()
 
         foot_h = int(hitbox.height * 0.2)
+        foot_w = int(hitbox.width * 0.4)
 
         return pygame.Rect(
-            hitbox.left,
+            hitbox.centerx - foot_w // 2,
             hitbox.bottom - foot_h,
-            hitbox.width,
+            foot_w,
             foot_h
         )
+
+    def set_scale(self, scaling, in_tiles=False):
+        self.scaling = scaling
+
+        if in_tiles:
+            tile_w = self.window.get_width() / 16
+            tile_h = self.window.get_height() / 16
+
+            self.dimensions = (
+                int(tile_w * scaling[0]),
+                int(tile_h * scaling[1])
+            )
+        else:
+            original_size = self.original_frames[0].get_size()
+
+            self.dimensions = (
+                int(original_size[0] * scaling[0]),
+                int(original_size[1] * scaling[1])
+            )
+
+        self.frames = [
+            pygame.transform.scale(frame, self.dimensions)
+            for frame in self.original_frames
+        ]
+    def get_image(self):
+        return self.frames[self.index]
 

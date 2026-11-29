@@ -19,7 +19,9 @@ class OverworldPlayer(AnimatedSprite):
             6,
             reverse=True
         )
-
+        self.move_speed = 0.08
+        self.overworld_state = "overworld"
+        self.current_scale_state = None
         self.directional_frames = {
             "n": (9,12),
             "s": (0,2),
@@ -45,17 +47,15 @@ class OverworldPlayer(AnimatedSprite):
         elif keys[pygame.K_s]:
             return "s"
         return None
-    #
-    #
-    #
-    # def make_scaled_rect(self, x_r, y_r, w_r, h_r):
-    #     x = int(x_r * self.win_w)
-    #     y = int(y_r * self.win_h)
-    #     w = int(w_r * self.win_w)
-    #     h = int(h_r * self.win_h)
-    #     return pygame.Rect(x, y, w, h)
 
-    def process_input(self, keys):
+    def update_scale(self):
+        if self.overworld_state == "inside":
+            self.set_scale((2.5, 5), in_tiles=True)
+        else:
+            self.set_scale((1.5, 1.5))
+
+    def process_input(self, keys, is_blocked):
+        self.check_scale()
         direction = self.get_direction(keys)
 
         if direction:
@@ -65,60 +65,55 @@ class OverworldPlayer(AnimatedSprite):
 
             self.direction = direction
             self.state = "moving"
-            self.move()
+            if self.check_movement_collision(is_blocked):
+                self.move()
         else:
             self.state = "idle"
 
         self.advance_image()
-    def update_hitbox(self):
-        win_w, win_h = self.window.get_size()
 
-        tile_w = win_w / self.grid_w
-        tile_h = win_h / self.grid_h
+    def check_scale(self):
+        if self.overworld_state != self.current_scale_state:
+            self.update_scale()
+            self.current_scale_state = self.overworld_state
 
-        # Convert tile coords → pixel coords
-        player_x = self.player_tile_x * tile_w
-        player_y = self.player_tile_y * tile_h
+    def check_movement_collision(self, is_blocked):
+        # Save current position
+        old_x = self.tile_x
+        old_y = self.tile_y
 
-        # --- Overworld scale ---
-        if self.current_map == "Patch":
-            self.no_teleport = False
-            player_w = tile_w * 1
-            player_h = tile_h * 2
+        # Calculate proposed position
+        next_x = old_x
+        next_y = old_y
 
-        # --- Room scale ---
-        elif self.current_map == "room":
-            player_w = tile_w * 2.5  # match your room sprite scale
-            player_h = tile_h * 5
-        else:
-            player_w = tile_w * 1
-            player_h = tile_h * 2
+        if self.direction == "w":
+            next_x -= self.move_speed
+        elif self.direction == "e":
+            next_x += self.move_speed
+        elif self.direction == "n":
+            next_y -= self.move_speed
+        elif self.direction == "s":
+            next_y += self.move_speed
 
-        # Main hitbox
-        self.player_hitbox.update(
-            int(player_x),
-            int(player_y),
-            int(player_w),
-            int(player_h)
-        )
+        # Temporarily test the proposed position
+        self.tile_x = next_x
+        self.tile_y = next_y
 
-        # Footbox (bottom 10%)
-        foot_h = int(player_h * 0.2)
-        foot_y = player_y + player_h - foot_h
+        footbox = self.get_footbox()
 
-        self.player_footbox.update(
-            int(player_x),
-            int(foot_y),
-            int(player_w),
-            int(foot_h)
-        )
-        self.player_footbox.update(
-            int(player_x),
-            int(foot_y),
-            int(player_w),
-            int(foot_h)
-        )
+        sample_points = [
+            (footbox.left + 1, footbox.top + 1),
+            (footbox.right - 1, footbox.top + 1),
+            (footbox.left + 1, footbox.bottom - 1),
+            (footbox.right - 1, footbox.bottom - 1)
+        ]
 
+        blocked = any(is_blocked(x, y) for x, y in sample_points)
 
+        # Restore original position
+        self.tile_x = old_x
+        self.tile_y = old_y
+
+        return not blocked
 
 
