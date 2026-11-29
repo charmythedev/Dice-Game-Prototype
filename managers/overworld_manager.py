@@ -6,6 +6,9 @@ from managers.animation_manager import AnimatedSprite
 from managers.map_manager import Map
 from random import randint
 
+from managers.overworld_player import OverworldPlayer
+
+
 # todo today 2/12/26 focus on grid system and collision and if it feels right make another map W Patch
 class OverworldManager:
     def __init__(self, window, player_sprite, background_sprite):
@@ -36,6 +39,7 @@ class OverworldManager:
         self.collision_map_scaled = self.load_map("town_collision_map1.png")
         self.player_tile_x = 4.0
         self.player_tile_y = 6.0
+        self.player = OverworldPlayer(self.window)
         ################ PRep animation coutner ##############
         self.prep_counter = 15
         ##############################
@@ -53,14 +57,14 @@ class OverworldManager:
 
 
         ####### todo fix player position x so that the footbox aligns with other hitboxes
-        self.player_tile_x = 4.0
-        self.player_tile_y = 6.0
-
-        self.player_hitbox = pygame.Rect(0, 0, 0, 0)
-        self.player_footbox = pygame.Rect(0,0,0,0)
-
-        self.npc_tile_x = 1.5
-        self.npc_tile_y = 8.5
+        # self.player_tile_x = 4.0
+        # self.player_tile_y = 6.0
+        #
+        # self.player_hitbox = pygame.Rect(0, 0, 0, 0)
+        # self.player_footbox = pygame.Rect(0,0,0,0)
+        #
+        # self.npc_tile_x = 1.5
+        # self.npc_tile_y = 8.5
 
         self.npc_hitbox = pygame.Rect(0, 0, 0, 0)
         self.npc_footbox = pygame.Rect(0, 0, 0, 0)
@@ -133,9 +137,9 @@ class OverworldManager:
         ########### DEBUG MODE ################
         self.debug_mode = False
         ######################## MAPS ###########
-        self.forest = Map(self.window, r"C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\maps\ancient_forest_bot.png",
-                     r"C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\maps\ancient_forest_collision.png",
-                     r"C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\maps\ancient_forest_top_v1.png",
+        self.forest = Map(self.window, r"ancient_forest_bot.png",
+                     r"ancient_forest_collision.png",
+                     r"ancient_forest_top_v1.png",
                      )
 
 
@@ -388,6 +392,7 @@ class OverworldManager:
             print(f"Unknown direction: {direction}")
 
     def animate_player(self, direction):
+        # todo move to player class
         self.walking_frames = []
 
         for i in range(1, 5):
@@ -398,6 +403,7 @@ class OverworldManager:
         self.walking_timer = 0
 
     def load_map(self, map_name):
+        # todo make all maps map objects instead (these methods are deprecated)
         win_w, win_h = self.window.get_size()
         raw = pygame.image.load(resource_path(f"./img/maps/{map_name}")).convert_alpha()
         return pygame.transform.scale(raw, (win_w, win_h))
@@ -406,12 +412,14 @@ class OverworldManager:
 
         self.window.blit(bg_scaled, (0, 0))
     def draw_order(self, screen):
+        # todo fix this
         for s in sorted(self.sprites, key = lambda sprite: sprite.rect.bottom):
             s.draw()
 
 
 
     def draw(self):
+        # todo refactor to accept objects and cycle through map objects?
         # Always refresh window size
         ### this needs a huge refactor, draw should take args? this will help draw order, and more but goodness
         self.win_w, self.win_h = self.window.get_size()
@@ -442,19 +450,19 @@ class OverworldManager:
             # drawables.append((punkin_feet_y, punkin_scaled, punkin_x, punkin_y))
 
             # --- Player ---
-            player_w = self.player_hitbox.width
-            player_h = self.player_hitbox.height
-            player_x = self.player_hitbox.x
-            player_y = self.player_hitbox.y
-
-            if self.is_moving and hasattr(self, "walking_frames"):
-                frame = self.walking_frames[self.walking_frame_index]
-            else:
-                frame = self.player_sprite
-
-            player_scaled = pygame.transform.scale(frame, (player_w, player_h))
-            player_feet_y = self.player_footbox.bottom
-            drawables.append((player_feet_y, player_scaled, player_x, player_y))
+            # player_w = self.player_hitbox.width
+            # player_h = self.player_hitbox.height
+            # player_x = self.player_hitbox.x
+            # player_y = self.player_hitbox.y
+            #
+            # if self.is_moving and hasattr(self, "walking_frames"):
+            #     frame = self.walking_frames[self.walking_frame_index]
+            # else:
+            #     frame = self.player_sprite
+            #
+            # player_scaled = pygame.transform.scale(frame, (player_w, player_h))
+            # player_feet_y = self.player_footbox.bottom
+            # drawables.append((player_feet_y, player_scaled, player_x, player_y))
 
             # --- Statue top ---
             statue_top = pygame.image.load(resource_path("img/maps/statue_top.png")).convert_alpha()
@@ -462,14 +470,16 @@ class OverworldManager:
 
             statue_y = int(0.45 * self.win_h)
 
-            if player_feet_y < statue_y:
-                sort_y = player_feet_y + 1
-            else:
-                sort_y = player_feet_y - 1
+            # if player_feet_y < statue_y:
+            #     sort_y = player_feet_y + 1
+            # else:
+            #     sort_y = player_feet_y - 1
 
-            self.update_walk_animation()
-            drawables.append((sort_y, stat_scaled, 0, 0))
-
+            # self.update_walk_animation()
+            # drawables.append((sort_y, stat_scaled, 0, 0))
+            self.player.draw()
+            # self.player.process_input(self.keys)
+            # self.player.advance_image()
             self.punkin_1.follow_path()
             self.punkin_1.advance_image()
             self.punkin_1.draw()
@@ -599,7 +609,7 @@ class OverworldManager:
             player_y = self.player_hitbox.y
             player_w = tile_w * 1  # adjust until it looks right
             player_h = tile_h * 2
-            ("loading forest")
+            print("loading forest")
             self.collision_map_scaled = self.forest.collision
 
             tree = interaction(1,2,16,16,"spooky")
@@ -666,10 +676,8 @@ class OverworldManager:
                         crow.advance_image()
                         crow.move()
 
-
-
-
-
+            #self.forest.draw_order()
+            #
             player_scaled = pygame.transform.scale(frame, (int(player_w), int(player_h)))
             self.window.blit(player_scaled, (player_x, player_y))
             self.forest.draw_top()
@@ -784,6 +792,7 @@ class OverworldManager:
             self.display_info()
 
     def move_npc(self, direction):
+        # todo this belongs in NPC class (or is superseded by animated sprite)
         # print("npc y:", self.npc_tile_y)
         # print("NPC Moving")
 
@@ -835,6 +844,7 @@ class OverworldManager:
         ]
         if self.is_flying == True:
             pass
+
         else:
             for foot_range, foot_height in sample_points:
                 if self.is_blocked(foot_range, foot_height):
@@ -867,5 +877,6 @@ class OverworldManager:
             self.npc_walking_timer = 0
     def update_npc_hitbox(self):
         pass
+    # todo this belongs to NPC class or animated sprite since it will become both
 
     ### todo get good and add animations, overlays, research draw order

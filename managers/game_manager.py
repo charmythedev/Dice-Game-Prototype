@@ -491,10 +491,10 @@ class GameManager:
 
 
             # Normal overworld flow
-            self.overworld.process_input(self.keys)
-            self.overworld.update_walk_animation()  # ✅ move this up
+            self.overworld.player.process_input(self.keys)
             self.overworld.draw()
             pygame.display.update()
+
 
         if self.state == "credits":
             print("rolling credits")

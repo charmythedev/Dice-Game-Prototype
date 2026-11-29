@@ -1,6 +1,7 @@
 from managers.character_class import Character
 from managers.deck import ProtoDeck  # or whatever deck you want NPCs to use
 from helpers import resource_path
+from managers.animation_manager import AnimatedSprite
 
 class NPC(Character):
     def __init__(self, name, sprite, subclass="NPC", health=20, max_hp=20, defense=0, deck=ProtoDeck):

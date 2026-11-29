@@ -6,14 +6,15 @@ from helpers import resource_path
 class Map:
     def __init__(self, window, map_path, collision_path, top_path):
         self.window = window
-        self.map_path = map_path
-        self.top_path = top_path
-        self.collision_path = collision_path
+        self.base_path = fr"C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\maps"
+        self.map_path = fr"{self.base_path}\{map_path}"
+        self.top_path = fr"{self.base_path}\{top_path}"
+        self.collision_path = fr"{self.base_path}\{collision_path}"
         self.window = window
         self.tile_size = 16
-        self.map = pygame.image.load(resource_path(map_path)).convert()
-        self.collision = pygame.image.load(resource_path(collision_path)).convert()
-        self.top = pygame.image.load(resource_path(top_path)).convert_alpha()
+        self.map = pygame.image.load(resource_path(self.map_path)).convert()
+        self.collision = pygame.image.load(resource_path(self.collision_path)).convert()
+        self.top = pygame.image.load(resource_path(self.top_path)).convert_alpha()
         self.interactions = []
         self.exits = {"w": (16,True), "e": (16,True), "n": (16,True), "s": (16,True),}
         self.connections = {}

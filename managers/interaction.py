@@ -13,5 +13,6 @@ class interaction:
         self.y = y
         self.tile_h = tile_h
         self.item = item
+        self.descriptions = []
         self.description = description
 

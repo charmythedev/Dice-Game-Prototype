@@ -4,7 +4,7 @@ dwell = 5
 speed = 5
 
 class AnimatedSprite:
-    def __init__(self, window, file_name, num_frames, type, x, y):
+    def __init__(self, window, file_name, num_frames, type, x, y, reverse=False):
 
         self.file_name = file_name
         self.type = type
@@ -14,7 +14,7 @@ class AnimatedSprite:
         self.index = 0
         self.tile_x = x
         self.tile_y = y
-        self.reverse = False
+        self.reverse = reverse
         self.is_moving = False
         self.directional_frames = {
             "w": [0,0],
@@ -133,16 +133,12 @@ class AnimatedSprite:
         tile_w = self.window.get_width() / 16
         tile_h = self.window.get_height() / 16
 
-        pixel_x = self.tile_x * tile_w
-        pixel_y = self.tile_y * tile_h
-
         return pygame.Rect(
-            int(pixel_x),
-            int(pixel_y),
-            self.rect.width,
-            self.rect.height
+            int(self.tile_x * tile_w),
+            int(self.tile_y * tile_h),
+            self.dimensions[0],
+            self.dimensions[1]
         )
-
     def follow_path(self):
 
         target_x, target_y = self.path[self.path_index]
@@ -179,5 +175,15 @@ class AnimatedSprite:
                                       self.path_index + 1
                               ) % len(self.path)
 
+    def get_footbox(self):
+        hitbox = self.get_hitbox()
 
+        foot_h = int(hitbox.height * 0.2)
+
+        return pygame.Rect(
+            hitbox.left,
+            hitbox.bottom - foot_h,
+            hitbox.width,
+            foot_h
+        )
 

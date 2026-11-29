@@ -5,6 +5,7 @@ from helpers import resource_path
 # emotion mechanic explained: colors change the field color, the field color makes some cards more effective, some less, a red field strengthens
 # red and weakens blue, so on and so forth, need 3 cards of the same type to change field or make special cards to change field
 # some boss effects change the field permanently
+
 class Card:
     def __init__(self, name, card_type, effect, value, cost, synergy, art_path, color):
         self.name = name
