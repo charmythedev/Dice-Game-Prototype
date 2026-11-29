@@ -266,7 +266,7 @@ class GameManager:
 
             self.ui.draw_dice(self.player)
             self.ui.draw_card_buttons(self.player.hand)
-            self.ui.draw_reroll_button()
+            self.ui.draw_combat_buttons(self.player)
             self.ui.draw_sort_btn()
             # self.ui.draw_next_phase()
 

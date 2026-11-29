@@ -2,6 +2,7 @@ import pygame
 import random
 from helpers import resource_path
 from managers.dice_manager import Die
+from managers.button_manager import Button
 
 from managers.character_class import Character
 
@@ -21,7 +22,10 @@ class UIManager:
 
         self.current_button = "next"
         self.combo_amt = ""
-
+        ##### initialize buttons ####
+        self.reroll_button = Button(self.window, "reroll", 5, 1, 5)
+        self.reroll_button.set_scale((2,1),in_tiles=True)
+        self.reroll_button.dwell = 3
         ######### layout ##########
 
         self.original_layout = {
@@ -317,25 +321,14 @@ class UIManager:
             die.draw()
 
     def draw_reroll_button(self):
-        win_w, win_h = self.window.get_size()
 
-        # Button size and position
-        button_w = int(win_w * 0.125)
-        button_h = int(win_h * 0.05)
-        button_x = int(win_w * 0.05)
-        button_y = int(win_h * 0.35)
+        self.reroll_rect = self.reroll.get_hitbox()
+        self.reroll.draw()
 
-        self.reroll_rect = pygame.Rect(button_x, button_y, button_w, button_h)
-        pygame.draw.rect(self.window, "orange", self.reroll_rect)
-
-        # Centered label inside button
-        font_size = max(12, int(win_h * 0.035))
-        font = pygame.font.SysFont("arial", font_size)
-        label = font.render("REROLL", True, "red")
-        label_x = button_x + (button_w - label.get_width()) // 2
-        label_y = button_y + (button_h - label.get_height()) // 2
-        self.window.blit(label, (label_x, label_y))
-
+    def draw_combat_buttons(self, character):
+        self.reroll_rect = self.reroll_button.get_hitbox()
+        self.reroll_button.hover(any(d.timer > 0 for d in character.dice_pouch))
+        self.reroll_button.draw()
     def reroll_dice(self, character):
         if character.rerolls > 0 and self.selected_dice:
 

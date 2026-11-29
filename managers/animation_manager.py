@@ -1,6 +1,6 @@
 import pygame
 
-dwell = 5
+
 speed = 5
 
 class AnimatedSprite:
@@ -34,13 +34,14 @@ class AnimatedSprite:
         self.prep = [0,0]
         self.moving = [0,0]
         self.state = "idle"
+        self.dwell = 5
 
         self.path_index = 0
         self.prep_counter = 15
 
 
 
-        self.dwell_countdown = dwell
+        self.dwell_countdown = self.dwell
         # self.rect = pygame.Rect(0, 0, self.window.get_size()[0], self.window.get_size()[1])
         self.num_frames = num_frames
         self.scaling = 1.5
@@ -95,7 +96,7 @@ class AnimatedSprite:
         self.dwell_countdown -= 1
 
         if self.dwell_countdown <= 0:
-            self.dwell_countdown = dwell
+            self.dwell_countdown = self.dwell
 
             self.index += 1
 
