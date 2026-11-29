@@ -19,6 +19,7 @@ class Map:
         self.interactions = []
         self.exits = {"w": 1, "e": 14, "n": 1, "s": 13}
         self.connections = {}
+        self.is_inside = False
 
 
         self.win_h = window.get_size()[1]

@@ -34,8 +34,8 @@ class GameManager:
         self.keys = pygame.key.get_pressed()
 
         #sprites and drawing#
-        self.player = Character("Player", "warrior", 100, 100,0, ProtoDeck)
-        self.enemy = Character("lesser punkin", "trickster", 50, 50,0, EnemyDeck)
+        self.player = Character(self.window,"Player", "warrior", 100, 100,0, ProtoDeck)
+        self.enemy = Character(self.window,"lesser punkin", "trickster", 50, 50,0, EnemyDeck)
         self.enemy.sprite_path = "img/characters/punkin 1.png"
         self.player.sprite_path = "img/character png.png"
         self.background_sprite = pygame.image.load(resource_path("img/maps/shifty town 1.png")).convert()
@@ -201,8 +201,8 @@ class GameManager:
 
     def reset(self):
         self.state = "menu"
-        self.player = Character("Player", "warrior", 100, 100, 0, ProtoDeck)
-        self.enemy = Character("lesser punkin", "trickster", 50, 50, 0, EnemyDeck)
+        self.player = Character(self.window,"Player", "warrior", 100, 100, 0, ProtoDeck)
+        self.enemy = Character(self.window,"lesser punkin", "trickster", 50, 50, 0, EnemyDeck)
         self.enemy.sprite_path = "img/characters/punkin 1.png"
         self.player.sprite_path = "img/character png.png"
         self.ui = UIManager(self.window)
@@ -428,7 +428,7 @@ class GameManager:
             #
             #     return
             # if self.overworld.check_collision() and self.overworld.current_map == "w_patch" and self.keys[pygame.K_SPACE]:
-            #     self.enemy = Character("Vincent", "trickster", 50, 50, 0, ProtoDeck)
+            #     self.enemy = Character(self.window, "Vincent", "trickster", 50, 50, 0, ProtoDeck)
             #     self.enemy.sprite_path = "img/characters/vincent portrait.png"
             #     self.start_combat()
             #

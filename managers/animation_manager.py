@@ -36,6 +36,7 @@ class AnimatedSprite:
         self.state = "idle"
 
         self.path_index = 0
+        self.prep_counter = 15
 
 
 

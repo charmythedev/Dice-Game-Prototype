@@ -4,13 +4,15 @@ import math
 from managers.card import Card
 from managers.deck import ProtoDeck
 from helpers import resource_path
+from managers.dice_manager import Die
+
 
 ## todo: determine what exactly a character can do
 ## todo: create subclasses, levels? xp?
 ## todo: draw cards, roll dice, play cards, and make these affect enemy or game logic
 
 class Character:
-    def __init__(self, name, subclass, health, max_hp, defense, deck):
+    def __init__(self, window, name, subclass, health, max_hp, defense, deck):
         self.name = name
         self.subclass = subclass
         self.energy = 0
@@ -27,10 +29,20 @@ class Character:
         self.rerolls = self.base_rerolls
         self.bonus_rerolls = 0
         self.bonus_energy = 0
-
+        self.window = window
         self.combo_synergy = ""
+        self.dice_pouch = []
+        self.x_start = 0
 
         self.max_hand_size = 5
+        ###### dice logic test ####
+
+        for d in range(5):
+            self.x_start += 1
+
+            d = Die(self.window,"basic_dice_blue", 12, "objects", self.x_start, 3 )
+
+            self.dice_pouch.append(d)
 
     def draw_cards(self, amount):
         if not self.deck.cards:
@@ -48,9 +60,12 @@ class Character:
 
     def roll_dice(self):
 
-        self.rolls = [random.randint(1, 6) for _ in range(5)]
+
+
+        self.rolls = [d.roll() for d in self.dice_pouch]
 
         print(f"Initial rolls: {self.rolls}")
+        return self.rolls
 
 
     def check_combo(self, rolls):

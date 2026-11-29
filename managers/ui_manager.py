@@ -1,6 +1,7 @@
 import pygame
 import random
 from helpers import resource_path
+from managers.dice_manager import Die
 
 from managers.character_class import Character
 
@@ -31,6 +32,8 @@ class UIManager:
             "card_start": (50, 400),
             "dice_start": (50, 120),
         }
+        self.x_start = 0
+        self.y_start = 1
 
         ### todo move this into diff class for energy gain
         ###todo move anything that does damage, energy or whatever calc outside of the scope of this class
@@ -223,7 +226,7 @@ class UIManager:
                 break  # Only show one hover at a time
 
     def sort_rolls(self, character):
-        return sorted(character.rolls)
+        return sorted(character.dice_pouch, key = lambda die: die.value)
 
     def draw_sort_btn(self):
         win_w, win_h = self.window.get_size()
@@ -254,7 +257,8 @@ class UIManager:
                         self.selected_dice.append(i)
             ## sort button
             if hasattr(self, 'sort_button') and self.sort_button.collidepoint(mouse_pos):
-                character.rolls = self.sort_rolls(character)
+                character.dice_pouch = self.sort_rolls(character)
+                character.rolls = [die.value for die in character.dice_pouch]
                 return "sorted"
 
             # Reroll button
@@ -291,29 +295,26 @@ class UIManager:
                     break
 
     def draw_dice(self, character):
-        win_w, win_h = self.window.get_size()
-        dice_size = int(win_w * 0.05)
-        start_x = int(win_w * 0.05)
-        start_y = int(win_h * 0.2)
+
 
         self.dice_rects = []
 
-        for i, die in enumerate(character.rolls):
-            x = start_x + i * (dice_size + 10)
-            rect = pygame.Rect(x, start_y, dice_size, dice_size)
+
+        for i, die in enumerate(character.dice_pouch):
+            if die.timer > 0:
+                die.timer -= 1
+                die.index = random.choice(die.faces) - 1
+
+
+            if die.timer <= 0:
+                die.index = die.value - 1
+                if i in self.selected_dice:
+                    die.index += 6
+            die.tile_x = (i + 1)
+            rect = die.get_hitbox()
+
             self.dice_rects.append(rect)
-
-            # Highlight if selected
-            color = "lightblue" if i in self.selected_dice else "white"
-            pygame.draw.rect(self.window, color, rect)
-
-            # Centered number
-            font_size = max(12, int(win_h * 0.04))
-            font = pygame.font.SysFont("arial", font_size)
-            label = font.render(str(die), True, "black")
-            label_x = rect.x + (rect.width - label.get_width()) // 2
-            label_y = rect.y + (rect.height - label.get_height()) // 2
-            self.window.blit(label, (label_x, label_y))
+            die.draw()
 
     def draw_reroll_button(self):
         win_w, win_h = self.window.get_size()
@@ -339,7 +340,7 @@ class UIManager:
         if character.rerolls > 0 and self.selected_dice:
 
             for i in self.selected_dice:
-                character.rolls[i] = random.randint(1, 6)
+                character.rolls[i] = character.dice_pouch[i].roll()
             self.selected_dice.clear()
             character.rerolls -= 1
         #todo move this function into character and pass in to ui.drawdice

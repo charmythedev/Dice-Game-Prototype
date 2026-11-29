@@ -67,15 +67,26 @@ class OverworldManager:
         ###### MOVEMENT #####
 
     ######## LOAD ANIMATED SPRITES ################
+        #### w_patch ##############
+        self.vincent = AnimatedSprite(self.window, "vincent", 10, "characters", 2,9)
+        self.vincent.set_scale((1.5,3),in_tiles=True)
+        self.vincent.state = "idle"
+        self.vincent.idle = [0,0]
+        self.vincent.prep = [1,8]
+        self.vincent.directional_frames["s"] = [9,9]
+        self.vincent.moving = [9,9]
         self.torch = AnimatedSprite(self.window, "torch", 3, "objects", 10, 8)
         self.torch.idle = [0,2]
         self.torch.state = "idle"
+
+        ### patch ##########
         self.punkin_1 = AnimatedSprite(self.window, "punkin 1", 5, "characters",10,8)
         self.npcs.append(self.punkin_1)
         self.punkin_1.state = "moving"
         for key in self.punkin_1.directional_frames:
             self.punkin_1.directional_frames[key] = [0, 4]
 
+        #### forest ##########
         self.more_crows = []
         for i in range(20):
             crow = AnimatedSprite(self.window, "crow 1", 5, "objects",randint(0,12), randint(0,12))
@@ -146,9 +157,13 @@ class OverworldManager:
         self.bookcase = interaction(1, 8, 2, 1, "There are lots of gardening books.")
 
         self.room.interactions = [self.tv, self.cat, self.bookcase]
+        self.statue = interaction(7,7,3,2,"Jack - Hero of Patch")
+        self.patch.interactions= [self.statue]
 
         ## set current map ###
         self.current_map = self.patch
+
+        # todo separate all map data into a data json and load it here
 
 
         # todo add doors to map objects so that we can add that to the connection data
@@ -377,9 +392,27 @@ class OverworldManager:
 
             print("PLayer X:", player_x)
             if player_x < 640:
-                pass
+                self.spooked = True
+                print("you spooked the Vulture")
+            if self.spooked == True:
+                if self.prep_counter > 0:
+                    self.vincent.state = "prep"
+
+
+                    self.vincent.advance_image()
+                    self.vincent.move()
+                    self.vincent.draw()
+
+                    self.prep_counter -= 1
+                else:
+                    self.vincent.state = "moving"
+                    self.vincent.direction = "s"
+                    self.vincent.advance_image()
+                    self.vincent.move()
+
 
             self.player.draw()
+            self.vincent.draw()
             self.torch.advance_image()
             self.torch.draw()
 

@@ -46,9 +46,7 @@ while running:
             gm.overworld.dialogue_timer = 30
             if gm.overworld.dialogue_timer >= 0:
                 gm.dialogue_active = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
-            if gm.state == "overworld" and gm.overworld.check_statue_collision():
-                gm.overworld.sign_timer = 60
+
         if gm.state == "overworld" and gm.punkin_defeated:
             # gm.state = "credits"
             pass
