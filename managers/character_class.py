@@ -38,9 +38,10 @@ class Character:
         ###### dice logic test ####
 
         for d in range(5):
-            self.x_start += 1
 
-            d = Die(self.window,"basic_dice_blue", 12, "objects", self.x_start, 3 )
+
+            d = Die(self.window,"basic_dice_blue", 12, "objects", self.x_start, 2 )
+            self.x_start += 1
 
             self.dice_pouch.append(d)
 

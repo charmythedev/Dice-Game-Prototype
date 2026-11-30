@@ -254,20 +254,20 @@ class GameManager:
             self.ui.draw_character(self.player, 0.45, 0.25)
             self.ui.draw_character(self.enemy, 0.75, 0.25)
 
-            self.ui.draw_health_bar(self.player, 0.05, 0.05)
-            self.ui.draw_health_bar(self.enemy, 0.7, 0.05)
-            self.ui.draw_text(f"{self.player.energy}", 0.05, 0.12, "yellow", size_ratio=0.025)
+            # self.ui.draw_health_bar(self.player, 0.05, 0.05)
+            # self.ui.draw_health_bar(self.enemy, 0.7, 0.05)
+            self.ui.draw_text(f"{self.player.energy}", 0.15, 0.09, "yellow", size_ratio=0.025)
             self.ui.draw_text(f"{self.enemy.energy}", 0.7, 0.12, "yellow", size_ratio=0.025)
-            self.ui.draw_text(f"{self.player.health} / {self.player.max_hp}", 0.05, 0.02, "green", size_ratio=0.025)
+            self.ui.draw_text(f"{self.player.health} / {self.player.max_hp}", 0.14, 0.03, "green", size_ratio=0.025)
             self.ui.draw_text(f"{self.enemy.health} / {self.enemy.max_hp}", 0.70, 0.02, "green", size_ratio=0.025)
 
-            self.ui.draw_energy_bar(self.player, 0.05, 0.1)
+            # self.ui.draw_energy_bar(self.player, 0.05, 0.1)
             self.ui.draw_energy_bar(self.enemy, 0.7, 0.1)
 
             self.ui.draw_dice(self.player)
             self.ui.draw_card_buttons(self.player.hand)
             self.ui.draw_combat_buttons(self.player)
-            self.ui.draw_sort_btn()
+
             # self.ui.draw_next_phase()
 
 
@@ -285,13 +285,6 @@ class GameManager:
 
                     self.ui.draw_text(self.ui.combo_amt, 0.4, 0.15, "green", size_ratio=0.04)
 
-                if self.ui.current_button == "next":
-                    self.ui.clear_button_area()
-                    self.ui.draw_next_phase()
-                elif self.ui.current_button == "end":
-                    self.ui.clear_button_area()
-                    self.ui.end_turn()
-                    # if self.player_dealt_damage():
 
                 self.ui.show_card_hover()
 

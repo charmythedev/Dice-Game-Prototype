@@ -23,16 +23,44 @@ class UIManager:
         self.current_button = "next"
         self.combo_amt = ""
         ##### initialize buttons ####
-        self.reroll_button = Button(self.window, "reroll", 5, 1, 5)
+        self.reroll_button = Button(self.window, "reroll", 5, .5, 3.5)
         self.reroll_button.set_scale((2,1),in_tiles=True)
-        self.reroll_button.dwell = 3
+        self.reroll_button.dwell = 2
+        self.sort_button = Button(self.window, "sort", 2, 5.5,2)
+        self.sort_button.dwell = 0
+        self.attack_phase_button = Button(self.window,"attack",7, 3.5, 3.5)
+        self.attack_phase_button.set_scale((2, 1), in_tiles=True)
+        self.attack_phase_button.dwell = 2
+        self.end_turn_button = Button(self.window, "end_turn", 9, 3.5,3.5)
+        self.end_turn_button.set_scale((2, 1), in_tiles=True)
+        self.end_turn_button.dwell = 2
+
+        ###### health bars ######
+        self.will_bar = Button(self.window, "will_bar", 11, 0,0)
+        self.will_bar.dwell = 2
+        self.will_bar.set_scale((4, 1), in_tiles=True)
+        self.will_bar.idle = [10,10]
+
+        self.heart_sprite = Button(self.window, "heart_sprite", 13, 0, 0)
+        self.heart_sprite.dwell = 2
+        self.heart_sprite.set_scale((4, 1), in_tiles=True)
+        self.heart_sprite.idle = [0, 3]
+        self.heart_sprite.unhealthy = [4,7]
+        self.heart_sprite.critical = [8,12]
+
+        self.energy_bar = Button(self.window, "empty_energy_bar", 3, 0, 1)
+        self.energy_bar.dwell = 2
+        self.energy_bar.set_scale((4, 1), in_tiles=True)
+        self.energy_bar.idle = [0, 2]
+
+        self.energy_star = Button(self.window, "energy_star", 3, 0, 1)
+        self.energy_star.dwell = 2
+        self.energy_star.set_scale((4, 1), in_tiles=True)
+        self.energy_star.idle = [0, 2]
         ######### layout ##########
 
         self.original_layout = {
-            "next_button": pygame.Rect(175, 300, 100, 30),
-            "end_turn_butt": pygame.Rect(175, 300, 100, 30),
-            "start_button_rect": pygame.Rect(250, 400, 200, 60),
-            "reroll_rect": pygame.Rect(50, 300, 100, 30),
+
             "card_start": (50, 400),
             "dice_start": (50, 120),
         }
@@ -44,7 +72,7 @@ class UIManager:
         ## todo this class is for drawing ui only
         ## todo and possibly only combat ui not overworld
 
-        self.setup_buttons()
+
         self.start_button_rect = pygame.Rect(250, 400, 200, 60)
 
         ######################################## menu  ###########################################################################################
@@ -130,27 +158,17 @@ class UIManager:
             pygame.draw.rect(self.window, "darkgray", (x, y, fallback_w, fallback_h))
             self.draw_text(character.name, x + 10, y + 10, "white")
 
-    def setup_buttons(self):
-        win_w, win_h = self.window.get_size()
 
-        # Button size and position
-        button_w = int(win_w * 0.125)
-        button_h = int(win_h * 0.05)
-        button_x = int(win_w * 0.25)
-        button_y = int(win_h * 0.75)
 
-        self.next_button = pygame.Rect(button_x, button_y, button_w, button_h)
-        self.end_turn_butt = pygame.Rect(button_x, button_y, button_w, button_h)
-
-    def draw_health_bar(self, character, anchor_x_ratio, anchor_y_ratio):
-        win_w, win_h = self.window.get_size()
-        bar_w, bar_h = int(win_w * 0.25), int(win_h * 0.03)
-        x = int(win_w * anchor_x_ratio)
-        y = int(win_h * anchor_y_ratio)
-
-        hp_ratio = character.health / character.max_hp
-        pygame.draw.rect(self.window, "red", (x, y, bar_w, bar_h))
-        pygame.draw.rect(self.window, "green", (x, y, int(bar_w * hp_ratio), bar_h))
+    # def draw_health_bar(self, character, anchor_x_ratio, anchor_y_ratio):
+    #     win_w, win_h = self.window.get_size()
+    #     bar_w, bar_h = int(win_w * 0.25), int(win_h * 0.03)
+    #     x = int(win_w * anchor_x_ratio)
+    #     y = int(win_h * anchor_y_ratio)
+    #
+    #     hp_ratio = character.health / character.max_hp
+    #     pygame.draw.rect(self.window, "red", (x, y, bar_w, bar_h))
+    #     pygame.draw.rect(self.window, "green", (x, y, int(bar_w * hp_ratio), bar_h))
 
     def draw_energy_bar(self, character, anchor_x_ratio, anchor_y_ratio):
         win_w, win_h = self.window.get_size()
@@ -209,8 +227,7 @@ class UIManager:
             else:
                 pygame.draw.rect(self.window, "blue", rect)
                 self.draw_text(card.name, rect.x + 10, rect.y + 10)
-    def clear_button_area(self):
-        pygame.draw.rect(self.window, self.window.get_at((0, 0)), (0, 0, 0, 0))
+
 
     def show_card_hover(self):
 
@@ -232,21 +249,6 @@ class UIManager:
     def sort_rolls(self, character):
         return sorted(character.dice_pouch, key = lambda die: die.value)
 
-    def draw_sort_btn(self):
-        win_w, win_h = self.window.get_size()
-
-        # Anchor-based position (e.g. 0.4 across, 0.76 down)
-        anchor_x = 0.375
-        anchor_y = 0.21
-
-        button_w = int(win_w * 0.08)
-        button_h = int(win_h * 0.05)
-        x = int(win_w * anchor_x)
-        y = int(win_h * anchor_y)
-
-        self.sort_button = pygame.Rect(x, y, button_w, button_h)
-        pygame.draw.rect(self.window, "yellow", self.sort_button)
-        self.draw_text("sort", anchor_x + 0.0195, anchor_y + 0.01, "black")
 
     def click(self, event, character, enemy):
         if event.type == pygame.MOUSEBUTTONDOWN:
@@ -260,7 +262,7 @@ class UIManager:
                     else:
                         self.selected_dice.append(i)
             ## sort button
-            if hasattr(self, 'sort_button') and self.sort_button.collidepoint(mouse_pos):
+            if hasattr(self, 'sort_button') and self.sort_button.get_hitbox().collidepoint(mouse_pos):
                 character.dice_pouch = self.sort_rolls(character)
                 character.rolls = [die.value for die in character.dice_pouch]
                 return "sorted"
@@ -271,17 +273,16 @@ class UIManager:
                 return "reroll"
 
             # ✅ NEXT button logic
-            if self.current_button == "next" and self.next_button.collidepoint(mouse_pos):
+            if self.current_button == "next" and self.attack_phase_button.get_hitbox().collidepoint(mouse_pos):
                 combo_score, combo_synergy = character.check_combo(character.rolls)
                 character.calc_energy(character.rolls, combo_score)
                 self.combo_amt = f"{combo_synergy} (+{combo_score} energy)"
-                self.clear_button_area()
                 self.current_button = "end"
                 return None
 
             # ✅ END TURN button logic
-            if self.current_button == "end" and self.end_turn_butt.collidepoint(mouse_pos):
-                self.clear_button_area()
+            if self.current_button == "end" and self.end_turn_button.get_hitbox().collidepoint(mouse_pos):
+
                 self.current_button = "next"
                 return "end_turn"
 
@@ -291,7 +292,7 @@ class UIManager:
                     combo_synergy, _ = character.check_combo(character.rolls)
                     if character.activate_card(card, enemy):
                         self.card_buttons.remove((card, rect))
-                        self.clear_button_area()
+
                         self.draw_card_buttons(character.hand)
                         print(f"Played {card.name}, cost {card.cost}")
                     else:
@@ -314,21 +315,41 @@ class UIManager:
                 die.index = die.value - 1
                 if i in self.selected_dice:
                     die.index += 6
-            die.tile_x = (i + 1)
+            die.tile_x = (i + .5)
             rect = die.get_hitbox()
 
             self.dice_rects.append(rect)
             die.draw()
 
-    def draw_reroll_button(self):
-
-        self.reroll_rect = self.reroll.get_hitbox()
-        self.reroll.draw()
 
     def draw_combat_buttons(self, character):
+        hp_ratio = character.health / character.max_hp
         self.reroll_rect = self.reroll_button.get_hitbox()
         self.reroll_button.hover(any(d.timer > 0 for d in character.dice_pouch))
+        if self.current_button == "next":
+            self.attack_phase_button.hover()
+            self.attack_phase_button.draw()
+        else:
+            self.end_turn_button.hover()
+            self.end_turn_button.draw()
+        if hp_ratio < .5 and hp_ratio >= .25:
+            self.heart_sprite.state = "unhealthy"
+        elif hp_ratio < .25:
+            self.heart_sprite.state = "critical"
+        else:
+            self.heart_sprite.state = "idle"
+        self.will_bar.index = round(hp_ratio * (self.will_bar.num_frames - 1))
+
         self.reroll_button.draw()
+        self.sort_button.hover()
+        self.sort_button.draw()
+        self.heart_sprite.advance_image()
+        self.heart_sprite.draw()
+
+        self.will_bar.draw()
+        self.energy_bar.advance_image()
+        self.energy_bar.draw()
+
     def reroll_dice(self, character):
         if character.rerolls > 0 and self.selected_dice:
 
@@ -338,45 +359,6 @@ class UIManager:
             character.rerolls -= 1
         #todo move this function into character and pass in to ui.drawdice
 
-    def draw_next_phase(self):
-        win_w, win_h = self.window.get_size()
-
-        # Button size and position
-        button_w = int(win_w * 0.125)
-        button_h = int(win_h * 0.05)
-        button_x = int(win_w * 0.25)  # aligned near reroll button
-        button_y = int(win_h * 0.35)
-
-        self.next_button = pygame.Rect(button_x, button_y, button_w, button_h)
-        pygame.draw.rect(self.window, "red", self.next_button)
-
-        # Centered label inside button
-        font_size = max(12, int(win_h * 0.035))
-        font = pygame.font.SysFont("arial", font_size)
-        label = font.render("ATTACK PHASE", True, "white")
-        label_x = button_x + (button_w - label.get_width()) // 2
-        label_y = button_y + (button_h - label.get_height()) // 2
-        self.window.blit(label, (label_x, label_y))
-
-    def end_turn(self):
-        win_w, win_h = self.window.get_size()
-
-        # Button size and position
-        button_w = int(win_w * 0.125)
-        button_h = int(win_h * 0.05)
-        button_x = int(win_w * 0.25)  # right of attack phase button
-        button_y = int(win_h * 0.35)
-
-        self.end_turn_butt = pygame.Rect(button_x, button_y, button_w, button_h)
-        pygame.draw.rect(self.window, "green", self.end_turn_butt)
-
-        # Centered label inside button
-        font_size = max(12, int(win_h * 0.035))
-        font = pygame.font.SysFont("arial", font_size)
-        label = font.render("END TURN", True, "white")
-        label_x = button_x + (button_w - label.get_width()) // 2
-        label_y = button_y + (button_h - label.get_height()) // 2
-        self.window.blit(label, (label_x, label_y))
 
 
     def start_shake(self):
