@@ -11,11 +11,13 @@ class Die(AnimatedSprite):
         self.value = 0
         self.faces = [1,2,3,4,5,6]
         self.timer = 0
+        self.dwell = 6
     def roll(self):
+
         face = random.choice(self.faces)
         print(face)
         self.value = face
-        self.timer = random.randint(10,25)
+        self.timer = random.randint(20,35)
 
 
 

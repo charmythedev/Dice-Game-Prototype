@@ -147,6 +147,14 @@ class OverworldManager:
                                    "e": None,
                                    "w": None,
                                    "s": self.patch}
+
+        #### w_patch ######
+        #### room ####
+        win_w, win_h = self.window.get_size()
+        self.cat_clock = AnimatedSprite(self.window, "cat_clock", 6, "objects", 9.5, .75)
+        self.cat_clock.idle = [0,5]
+        self.cat_clock.set_scale((win_w / 160, win_h / 120))
+        self.cat_clock.dwell = 10
         ### map interactions ###
         # forest
         tree = interaction(1, 2, 16, 16, "spooky")
@@ -372,6 +380,8 @@ class OverworldManager:
                 self.player.tile_x = self.room_spawn_x
                 self.player.tile_y = self.room_spawn_y
                 self.no_teleport = True
+            self.cat_clock.advance_image()
+            self.cat_clock.draw()
             self.player.draw()
 
             if self.debug_mode:

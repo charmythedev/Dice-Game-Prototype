@@ -251,14 +251,14 @@ class GameManager:
             # self.window.blit(self.combat_background_scaled, (0, 0))
 
             # Draw player UI
-            self.ui.draw_character(self.player, 0.45, 0.25)
-            self.ui.draw_character(self.enemy, 0.75, 0.25)
+            self.ui.draw_character()
+            # self.ui.draw_character(self.enemy, 0.75, 0.25)
 
             # self.ui.draw_health_bar(self.player, 0.05, 0.05)
             # self.ui.draw_health_bar(self.enemy, 0.7, 0.05)
-            self.ui.draw_text(f"{self.player.energy}", 0.15, 0.09, "yellow", size_ratio=0.025)
+            self.ui.draw_text(f"{self.player.energy}", 0.35, 0.09, "yellow", size_ratio=0.025)
             self.ui.draw_text(f"{self.enemy.energy}", 0.7, 0.12, "yellow", size_ratio=0.025)
-            self.ui.draw_text(f"{self.player.health} / {self.player.max_hp}", 0.14, 0.03, "green", size_ratio=0.025)
+            self.ui.draw_text(f"{self.player.health} / {self.player.max_hp}", 0.35, 0.03, "green", size_ratio=0.025)
             self.ui.draw_text(f"{self.enemy.health} / {self.enemy.max_hp}", 0.70, 0.02, "green", size_ratio=0.025)
 
             # self.ui.draw_energy_bar(self.player, 0.05, 0.1)

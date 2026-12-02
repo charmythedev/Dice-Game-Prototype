@@ -1,6 +1,7 @@
 import pygame
 import random
 from helpers import resource_path
+from managers.animation_manager import AnimatedSprite
 from managers.dice_manager import Die
 from managers.button_manager import Button
 
@@ -23,40 +24,44 @@ class UIManager:
         self.current_button = "next"
         self.combo_amt = ""
         ##### initialize buttons ####
-        self.reroll_button = Button(self.window, "reroll", 5, .5, 3.5)
+        self.reroll_button = Button(self.window, "reroll", 5, 0.2, 3.5)
         self.reroll_button.set_scale((2,1),in_tiles=True)
-        self.reroll_button.dwell = 2
-        self.sort_button = Button(self.window, "sort", 2, 5.5,2)
+        self.reroll_button.dwell = 6
+        self.sort_button = Button(self.window, "sort", 2, 5.2,2)
         self.sort_button.dwell = 0
-        self.attack_phase_button = Button(self.window,"attack",7, 3.5, 3.5)
+        self.attack_phase_button = Button(self.window,"attack",7, 3, 3.5)
         self.attack_phase_button.set_scale((2, 1), in_tiles=True)
-        self.attack_phase_button.dwell = 2
-        self.end_turn_button = Button(self.window, "end_turn", 9, 3.5,3.5)
+        self.attack_phase_button.dwell = 6
+        self.end_turn_button = Button(self.window, "end_turn", 9, 3,3.5)
         self.end_turn_button.set_scale((2, 1), in_tiles=True)
-        self.end_turn_button.dwell = 2
+        self.end_turn_button.dwell = 5
 
         ###### health bars ######
-        self.will_bar = Button(self.window, "will_bar", 11, 0,0)
-        self.will_bar.dwell = 2
+        self.will_bar = Button(self.window, "will_bar", 11, 1.7,0)
+        self.will_bar.dwell = 5
         self.will_bar.set_scale((4, 1), in_tiles=True)
         self.will_bar.idle = [10,10]
 
-        self.heart_sprite = Button(self.window, "heart_sprite", 13, 0, 0)
-        self.heart_sprite.dwell = 2
+        self.heart_sprite = Button(self.window, "heart_sprite", 13, 1.7, 0)
+        self.heart_sprite.dwell = 7
         self.heart_sprite.set_scale((4, 1), in_tiles=True)
         self.heart_sprite.idle = [0, 3]
         self.heart_sprite.unhealthy = [4,7]
         self.heart_sprite.critical = [8,12]
 
-        self.energy_bar = Button(self.window, "empty_energy_bar", 3, 0, 1)
-        self.energy_bar.dwell = 2
+        self.energy_bar = Button(self.window, "empty_energy_bar", 3, 1.7, 1)
+        self.energy_bar.dwell = 5
         self.energy_bar.set_scale((4, 1), in_tiles=True)
         self.energy_bar.idle = [0, 2]
 
-        self.energy_star = Button(self.window, "energy_star", 3, 0, 1)
-        self.energy_star.dwell = 2
+        self.energy_star = Button(self.window, "energy_star", 3, 1.7, 1)
+        self.energy_star.dwell = 10
         self.energy_star.set_scale((4, 1), in_tiles=True)
         self.energy_star.idle = [0, 2]
+
+        ####### portrait #####
+        self.character_portrait = AnimatedSprite(self.window,"ren_4x", 1,"characters",.2,0 )
+        self.character_portrait.set_scale((1.5,2), in_tiles = True)
         ######### layout ##########
 
         self.original_layout = {
@@ -136,39 +141,10 @@ class UIManager:
         # font = pygame.font.SysFont("arial", int(win_h * 0.08))
         # label = font.render("Game Over", True, "white")
         # self.window.blit(label, (int(win_w * 0.35), int(win_h * 0.1)))
-    def draw_character(self, character, anchor_x_ratio, anchor_y_ratio):
-        win_w, win_h = self.window.get_size()
-        sprite_w, sprite_h = int(win_w * 0.25), int(win_h * 0.25)
-        x = int(win_w * anchor_x_ratio)
-        y = int(win_h * anchor_y_ratio)
+    def draw_character(self):
+        self.character_portrait.draw()
+        pygame.draw.rect(self.window,(36,82,59), self.character_portrait.get_hitbox(), 2)
 
-
-
-        if character.sprite_path:
-            sprite = pygame.image.load(resource_path(character.sprite_path)).convert_alpha()
-            sprite = pygame.transform.scale(sprite, (sprite_w, sprite_h))
-            self.window.blit(sprite, (x, y))
-        # if character.sprite_path and character.name == "Vincent":
-        #     sprite = pygame.image.load(resource_path(character.sprite_path)).convert_alpha()
-        #     sprite = pygame.transform.scale(sprite, (16 *3, 16*4))
-        #     self.window.blit(sprite, (x, y))
-        # todo make every portrait sprite the same size so blitting it can be reusable
-        else:
-            fallback_w, fallback_h = int(win_w * 0.1), int(win_h * 0.15)
-            pygame.draw.rect(self.window, "darkgray", (x, y, fallback_w, fallback_h))
-            self.draw_text(character.name, x + 10, y + 10, "white")
-
-
-
-    # def draw_health_bar(self, character, anchor_x_ratio, anchor_y_ratio):
-    #     win_w, win_h = self.window.get_size()
-    #     bar_w, bar_h = int(win_w * 0.25), int(win_h * 0.03)
-    #     x = int(win_w * anchor_x_ratio)
-    #     y = int(win_h * anchor_y_ratio)
-    #
-    #     hp_ratio = character.health / character.max_hp
-    #     pygame.draw.rect(self.window, "red", (x, y, bar_w, bar_h))
-    #     pygame.draw.rect(self.window, "green", (x, y, int(bar_w * hp_ratio), bar_h))
 
     def draw_energy_bar(self, character, anchor_x_ratio, anchor_y_ratio):
         win_w, win_h = self.window.get_size()
@@ -228,22 +204,18 @@ class UIManager:
                 pygame.draw.rect(self.window, "blue", rect)
                 self.draw_text(card.name, rect.x + 10, rect.y + 10)
 
-
     def show_card_hover(self):
-
         mouse_pos = pygame.mouse.get_pos()
+
         for card, rect in self.card_buttons:
             if rect.collidepoint(mouse_pos):
                 if hasattr(card, "art") and card.art:
-                    #todo fix the last card on the screen showing off screen when hovering
                     scaled_art = pygame.transform.scale(card.art, (300, 450))
-                    self.window.blit(scaled_art, (rect.x, rect.y - 360))
 
-                # effect = card.effect
-                #
-                # cost = card.cost
-                # hover_text = f"{card.name}: {effect}, Cost: {cost}, Synergy:{card.synergy}"
-                # self.draw_text(hover_text, rect.x, rect.y - 25, color="yellow")
+                    screen_rect = self.window.get_rect()  # 1. the fence
+                    big_rect = pygame.Rect(rect.x, rect.y - 360, 300, 450)  # 2. the big card's box
+                    big_rect = big_rect.clamp(screen_rect)  # 3. slide it inside the fence
+                    self.window.blit(scaled_art, big_rect)  # 4. draw it there
                 break  # Only show one hover at a time
 
     def sort_rolls(self, character):
@@ -291,6 +263,7 @@ class UIManager:
                 if self.current_button == "end" and rect.collidepoint(mouse_pos):
                     combo_synergy, _ = character.check_combo(character.rolls)
                     if character.activate_card(card, enemy):
+
                         self.card_buttons.remove((card, rect))
 
                         self.draw_card_buttons(character.hand)
@@ -308,14 +281,15 @@ class UIManager:
         for i, die in enumerate(character.dice_pouch):
             if die.timer > 0:
                 die.timer -= 1
-                die.index = random.choice(die.faces) - 1
+                if die.timer % 6 == 0:
+                    die.index = random.choice(die.faces) - 1
 
 
             if die.timer <= 0:
                 die.index = die.value - 1
                 if i in self.selected_dice:
                     die.index += 6
-            die.tile_x = (i + .5)
+            die.tile_x = (i + .2)
             rect = die.get_hitbox()
 
             self.dice_rects.append(rect)
@@ -357,7 +331,7 @@ class UIManager:
                 character.rolls[i] = character.dice_pouch[i].roll()
             self.selected_dice.clear()
             character.rerolls -= 1
-        #todo move this function into character and pass in to ui.drawdice
+        #todo move this function into character and pass in to ui.draw dice
 
 
 

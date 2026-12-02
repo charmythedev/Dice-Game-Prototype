@@ -12,7 +12,7 @@ pygame.init()
 
 fullscreen = False
 
-window = pygame.display.set_mode((800, 600), pygame.RESIZABLE)
+window = pygame.display.set_mode((800, 600), pygame.SCALED)
 clock = pygame.time.Clock()
 pygame.display.set_caption('Dice Game Prototype')
 icon = pygame.image.load(resource_path("img/icon.ico"))
@@ -28,10 +28,9 @@ while running:
         if event.type == pygame.QUIT:
             running = False
         gm.handle_click(event)
-        if event.type == pygame.VIDEORESIZE:
-            new_size = event.size
-            new_window = pygame.display.set_mode(new_size, pygame.RESIZABLE)
 
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
+            pygame.display.toggle_fullscreen()
         if gm.state == "overworld" and gm.dialogue_active and not gm.punkin_defeated:
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if hasattr(gm.overworld, "yes_button") and gm.overworld.yes_button.collidepoint(event.pos):
