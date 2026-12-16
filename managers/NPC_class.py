@@ -16,6 +16,7 @@ class NPC(Character):
         self.tile_y = 0
         self.tile_w = 16
         self.tile_h = 16
+        self.awards = [{"bones": None, "xp": None, "items": None}]
 
         #todo make animation method with sprite sheet
         #todo create a hitbox around npc

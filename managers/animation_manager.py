@@ -8,7 +8,7 @@ class AnimatedSprite:
 
         self.file_name = file_name
         self.type = type
-        self.file_path = fr'C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\sprite_sheets\{type}\{file_name}.png'
+        self.file_path = self.build_path()
         self.sheet = pygame.image.load(self.file_path).convert_alpha()
         self.window = window
         self.index = 0
@@ -37,7 +37,8 @@ class AnimatedSprite:
         self.dwell = 5
 
         self.path_index = 0
-        self.prep_counter = 15
+        self.prep_counter = None
+        self.next_state = None
 
 
 
@@ -212,4 +213,17 @@ class AnimatedSprite:
         ]
     def get_image(self):
         return self.frames[self.index]
+
+    def build_path(self):
+        return fr'C:\Users\trevo\PycharmProjects\dice_game_proto_v1\img\sprite_sheets\{self.type}\{self.file_name}.png'
+
+    def flip(self):
+        self.original_frames = [pygame.transform.flip(f, True, False) for f in self.original_frames]
+        self.frames = [pygame.transform.flip(f, True, False) for f in self.frames]
+    def update(self, player = None):
+        self.advance_image()
+        if self.prep_counter is not None and self.state == "prep":
+            self.prep_counter -= 1
+            if self.prep_counter <= 0:
+                self.state = self.next_state
 

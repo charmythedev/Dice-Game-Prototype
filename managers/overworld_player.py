@@ -13,21 +13,22 @@ class OverworldPlayer(AnimatedSprite):
         super().__init__(
             window,
             "proto_char_walk_sheet",
-            13,
+            17,
             "characters",
             4,
             6,
             reverse=True
         )
-        self.move_speed = 0.08
+        self.move_speed = 0.07
         self.overworld_state = "overworld"
         self.current_scale_state = None
         self.directional_frames = {
-            "n": (9,12),
-            "s": (0,2),
-            "e": (3,8),
-            "w": (16,21),
+            "n": (10,14),
+            "s": (0,3),
+            "e": (4,9)
         }
+        self.directional_frames["w"] = (self.directional_frames["e"][0] + self.num_frames, self.directional_frames["e"][1] + self.num_frames)
+
 
         self.hitbox = pygame.Rect(0, 0, 0, 0)
         self.footbox = pygame.Rect(0, 0, 0, 0)
@@ -35,6 +36,11 @@ class OverworldPlayer(AnimatedSprite):
         self.direction = "s"
         self.is_moving = False
         self.reverse = True
+        self.name = "Charmy"
+        self.sit = {"n":15,
+                    "s":16}
+        self.inventory = []
+
 
 
     def get_direction(self, keys):
@@ -50,13 +56,18 @@ class OverworldPlayer(AnimatedSprite):
 
     def update_scale(self):
         if self.overworld_state == "inside":
-            self.set_scale((2.5, 5), in_tiles=True)
+            self.set_scale((3, 3), in_tiles=False)
         else:
-            self.set_scale((1.5, 1.5))
+            self.set_scale((1.5, 1.5), in_tiles=False)
 
     def process_input(self, keys, is_blocked):
         self.check_scale()
         direction = self.get_direction(keys)
+
+        if self.state == "sit":
+            if direction is None:
+                return
+            self.state = "idle"
 
         if direction:
             if direction != self.direction or self.state != "moving":
@@ -68,6 +79,7 @@ class OverworldPlayer(AnimatedSprite):
             if self.check_movement_collision(is_blocked):
                 self.move()
         else:
+            self.idle = [self.directional_frames[self.direction][0], self.directional_frames[self.direction][0]]
             self.state = "idle"
 
         self.advance_image()

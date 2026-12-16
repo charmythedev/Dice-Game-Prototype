@@ -7,7 +7,7 @@ from helpers import resource_path
 # some boss effects change the field permanently
 
 class Card:
-    def __init__(self, name, card_type, effect, value, cost, synergy, art_path, color):
+    def __init__(self, name, function, card_type, effect, value, cost, synergy, art_path, color):
         self.name = name
         self.card_type = card_type
         self.effect = effect
@@ -16,6 +16,8 @@ class Card:
         self.value = value
         self.art_path = art_path
         self.color = color
+        self.played_pos = [0,0]
+        self.function = function
         if art_path:
             try:
                 self.art = pygame.image.load(resource_path(art_path)).convert_alpha()
